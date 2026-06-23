@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lab Investigations Registry | CogMedi Hospital</title>
+    
+    <!-- MVC Script Imports -->
+    <script src="../js/models/hospitalModel.js"></script>
+    <script src="../js/controllers/authController.js"></script>
+    <script src="../js/controllers/hospitalController.js"></script>
+  </head>
+  <body>
+    
+    <!-- Specific Lab Orders Page Content -->
+    <div id="main-content" class="space-y-8 hidden">
+      
+      <!-- Page Header -->
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm">
+        <div class="space-y-1">
+          <h1 class="text-2xl font-black text-slate-800 font-display">Lab Investigations Registry</h1>
+          <p class="text-xs text-slate-500 font-medium">Browse complete diagnostic test archives, filter runs, and submit clinical report findings.</p>
+        </div>
+      </div>
+
+      <!-- Filter Bar and Table Card -->
+      <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-6 overflow-hidden">
+        
+        <!-- Filters header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          
+          <!-- Category Tabs -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-2 md:pb-0 text-[11px] font-bold text-slate-500">
+            <button onclick="filterStatus('ALL')" class="status-tab px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer bg-medical-50 text-medical-600 border-medical-250 shadow-xs" data-status="ALL">All Orders</button>
+            <button onclick="filterStatus('ORDERED')" class="status-tab px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer" data-status="ORDERED">Ordered</button>
+            <button onclick="filterStatus('IN_PROGRESS')" class="status-tab px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer" data-status="IN_PROGRESS">In Progress</button>
+            <button onclick="filterStatus('COMPLETED')" class="status-tab px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer" data-status="COMPLETED">Completed</button>
+          </div>
+
+          <!-- Search filter -->
+          <div class="relative w-full md:w-72 shrink-0">
+            <i data-lucide="search" class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" id="search-labs" placeholder="Search test or patient..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-xs text-slate-850 outline-none transition-all focus:border-medical-400 focus:bg-white focus:ring-2 focus:ring-medical-100" />
+          </div>
+
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-100 text-xs font-bold text-slate-400 uppercase">
+                <th class="py-3.5 px-4">Order ID</th>
+                <th class="py-3.5 px-4">Patient Demographics</th>
+                <th class="py-3.5 px-4">Test Profile</th>
+                <th class="py-3.5 px-4">Date Ordered</th>
+                <th class="py-3.5 px-4">Diagnostic Findings / Results</th>
+                <th class="py-3.5 px-4">Status</th>
+                <th class="py-3.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="labs-registry-tbody" class="divide-y divide-slate-50 text-xs text-slate-600">
+              <!-- Injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- HIGH-FIDELITY PATHOLOGY MODAL (CSS/JS overlay) -->
+    <div id="findings-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs hidden">
+      <div class="bg-white border border-slate-200 rounded-3xl p-6 w-full max-w-lg shadow-premium mx-4 animate-fade-in-up">
+        <div class="flex justify-between items-start pb-4 border-b border-slate-100">
+          <div>
+            <span id="modal-order-id" class="text-[10px] font-bold text-medical-600 bg-medical-50 border border-medical-100 px-2.5 py-0.5 rounded-full">LAB0000</span>
+            <h3 id="modal-patient-name" class="font-bold text-slate-800 font-display text-sm mt-2">Patient Full Name</h3>
+            <p id="modal-test-name" class="text-xs text-slate-400 font-medium">Test Requested: Complete Blood Count</p>
+          </div>
+          <button onclick="closeModal()" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors cursor-pointer">
+            <i data-lucide="x" class="h-5 w-5"></i>
+          </button>
+        </div>
+        
+        <form id="modal-result-form" class="space-y-4 pt-4">
+          <div class="space-y-2">
+            <label class="text-xs font-bold text-slate-600 uppercase">Pathology Evaluation Findings</label>
+            <textarea id="modal-findings" required rows="5" placeholder="e.g. Hemoglobin level: 13.5 g/dL (Within normal limits). Platelet counts: 210,000 cells/mcL. Standard white cell ratios recorded." class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-850 outline-none focus:border-medical-400 focus:bg-white"></textarea>
+          </div>
+          <div class="flex justify-end gap-2.5">
+            <button type="button" onclick="closeModal()" class="rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 font-bold px-5 py-3 text-xs transition-colors cursor-pointer">
+              Cancel
+            </button>
+            <button type="submit" class="rounded-xl bg-medical-600 hover:bg-medical-700 text-white font-bold px-5 py-3 text-xs shadow-md shadow-medical-100 transition-all hover:scale-[1.01] cursor-pointer">
+              Finalize & Release
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Layout compilation runner -->
+    <script src="../js/views/layout.js"></script>
+    <script>
+      // 1. Compile layout
+      window.layout.build('LabTechnician');
+
+      // 2. State management variables
+      let currentFilterStatus = 'ALL';
+      let selectedOrderIdForModal = null;
+
+      // DOM elements
+      const tbody = document.getElementById('labs-registry-tbody');
+      const searchInput = document.getElementById('search-labs');
+      const modal = document.getElementById('findings-modal');
+      
+      const modalOrderId = document.getElementById('modal-order-id');
+      const modalPatientName = document.getElementById('modal-patient-name');
+      const modalTestName = document.getElementById('modal-test-name');
+      const modalFindingsInput = document.getElementById('modal-findings');
+      const modalForm = document.getElementById('modal-result-form');
+
+      // 3. Status Tab Filtering
+      window.filterStatus = function (status) {
+        currentFilterStatus = status;
+        
+        // Style tabs
+        const tabs = document.querySelectorAll('.status-tab');
+        tabs.forEach(tab => {
+          if (tab.getAttribute('data-status') === status) {
+            tab.className = 'status-tab px-4 py-2 rounded-xl border bg-medical-50 text-medical-600 border-medical-250 shadow-xs font-bold transition-colors cursor-pointer';
+          } else {
+            tab.className = 'status-tab px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-500 font-bold transition-colors cursor-pointer';
+          }
+        });
+
+        renderRegistry();
+      };
+
+      // Search input binding
+      searchInput.addEventListener('input', renderRegistry);
+
+      // Render Registry Table
+      function renderRegistry() {
+        const query = searchInput.value.toLowerCase().trim();
+        const patients = window.hospitalModel.getPatients();
+        let orders = window.hospitalModel.getLabOrders();
+
+        // 1. Filter Status
+        if (currentFilterStatus !== 'ALL') {
+          orders = orders.filter(o => o.status === currentFilterStatus);
+        }
+
+        // 2. Filter Search Query
+        if (query) {
+          orders = orders.filter(o => {
+            const patient = patients.find(p => p.id === o.patientId) || { name: '' };
+            return o.id.toLowerCase().includes(query) || 
+                   o.testName.toLowerCase().includes(query) || 
+                   o.patientId.toLowerCase().includes(query) || 
+                   patient.name.toLowerCase().includes(query);
+          });
+        }
+
+        // 3. Render
+        if (orders.length > 0) {
+          tbody.innerHTML = orders.map(order => {
+            const patient = patients.find(p => p.id === order.patientId) || { name: 'Unknown Patient', age: 0, gender: 'Male' };
+            const formattedDate = new Date(order.orderedDate).toLocaleDateString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit'
+            });
+
+            // Status Badge
+            let statusStyle = 'bg-blue-50 text-blue-700 border border-blue-100';
+            if (order.status === 'IN_PROGRESS') {
+              statusStyle = 'bg-amber-50 text-amber-700 border border-amber-100';
+            } else if (order.status === 'COMPLETED') {
+              statusStyle = 'bg-emerald-50 text-emerald-700 border border-emerald-100';
+            }
+
+            // Row Action Button
+            let actionHtml = '';
+            if (order.status === 'ORDERED') {
+              actionHtml = `
+                <button onclick="triggerProcess('${order.id}')" class="inline-flex items-center gap-1 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold px-3 py-1.5 rounded-xl border border-blue-100 transition-colors cursor-pointer">
+                  <i data-lucide="play" class="h-3 w-3"></i> Process
+                </button>
+              `;
+            } else if (order.status === 'IN_PROGRESS') {
+              actionHtml = `
+                <button onclick="openFindingsModal('${order.id}')" class="inline-flex items-center gap-1 bg-medical-50 hover:bg-medical-100 text-medical-700 font-bold px-3 py-1.5 rounded-xl border border-medical-100 transition-colors cursor-pointer">
+                  <i data-lucide="edit" class="h-3 w-3"></i> Log Results
+                </button>
+              `;
+            } else {
+              actionHtml = `<span class="text-slate-400 text-[10px] font-bold italic">Finalized</span>`;
+            }
+
+            return `
+              <tr class="hover:bg-slate-50/50 transition-colors">
+                <td class="py-4 px-4 font-bold text-medical-600">${order.id}</td>
+                <td class="py-4 px-4">
+                  <div class="font-bold text-slate-800">${patient.name}</div>
+                  <div class="text-[10px] text-slate-400 font-semibold uppercase mt-0.5">${order.patientId} &bull; ${patient.age} yrs &bull; ${patient.gender}</div>
+                </td>
+                <td class="py-4 px-4 font-bold text-slate-700">${order.testName}</td>
+                <td class="py-4 px-4 text-slate-500 font-medium whitespace-nowrap">${formattedDate}</td>
+                <td class="py-4 px-4 max-w-[240px]">
+                  <p class="truncate text-slate-600 font-medium" title="${order.result}">${order.result}</p>
+                </td>
+                <td class="py-4 px-4 whitespace-nowrap">
+                  <span class="inline-block px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider ${statusStyle}">${order.status.replace('_', ' ')}</span>
+                </td>
+                <td class="py-4 px-4 text-right whitespace-nowrap">
+                  ${actionHtml}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        } else {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400 font-medium">No diagnostic investigations found matching the criteria.</td></tr>`;
+        }
+
+        // Refresh icons
+        window.lucide.createIcons();
+      }
+
+      // Action: Process Sample
+      window.triggerProcess = function (orderId) {
+        window.hospitalController.updateLabStatus(orderId, 'IN_PROGRESS');
+        renderRegistry();
+      };
+
+      // Action: Open Modal
+      window.openFindingsModal = function (orderId) {
+        const order = window.hospitalModel.getLabOrders().find(o => o.id === orderId);
+        if (!order) return;
+
+        const patient = window.hospitalModel.getPatients().find(p => p.id === order.patientId) || { name: 'Unknown Patient' };
+
+        selectedOrderIdForModal = orderId;
+        modal.classList.remove('hidden');
+
+        // Populate
+        modalOrderId.textContent = order.id;
+        modalPatientName.textContent = patient.name;
+        modalTestName.textContent = 'Test Requested: ' + order.testName;
+        modalFindingsInput.value = '';
+        modalFindingsInput.focus();
+        
+        window.lucide.createIcons();
+      };
+
+      // Action: Close Modal
+      window.closeModal = function () {
+        selectedOrderIdForModal = null;
+        modal.classList.add('hidden');
+        modalFindingsInput.value = '';
+      };
+
+      // Modal Form Submit
+      modalForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        if (!selectedOrderIdForModal) return;
+
+        const findings = modalFindingsInput.value.trim();
+        if (findings) {
+          window.hospitalController.updateLabStatus(selectedOrderIdForModal, 'COMPLETED', findings);
+          alert(`Test results finalized and released for order ${selectedOrderIdForModal}!`);
+          
+          closeModal();
+          renderRegistry();
+        }
+      });
+
+      // Close modal on escape or backdrop click
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+      });
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      // Initial render
+      renderRegistry();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Discharge Desk | CogMedi Hospital</title>
+    
+    <!-- MVC Script Imports -->
+    <script src="../js/models/hospitalModel.js"></script>
+    <script src="../js/controllers/authController.js"></script>
+    <script src="../js/controllers/hospitalController.js"></script>
+  </head>
+  <body>
+    
+    <!-- Specific Discharge Page Content -->
+    <div id="main-content" class="space-y-8 hidden">
+      
+      <!-- Welcome Header Banner -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm">
+        <div class="space-y-1">
+          <h1 class="text-2xl font-black text-slate-800 font-display">Discharge Desk Command</h1>
+          <p class="text-xs text-slate-500 font-medium">Welcome back, John Doe. Audit clinical and financial clearance lists, authorize ward departures, and issue official Discharge Summary Certificates.</p>
+        </div>
+        <div class="flex items-center gap-3 bg-red-50 border border-red-100 p-3 rounded-2xl w-fit">
+          <i data-lucide="log-out" class="h-5 w-5 text-red-600"></i>
+          <div class="text-left text-xs">
+            <div class="text-[10px] text-red-400 font-bold uppercase tracking-wider">Officer Role</div>
+            <div class="font-bold text-red-800">Discharge Administrator</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Metrics Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Metric 1: Admitted -->
+        <div class="bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm flex items-center gap-4 hover-lift">
+          <div class="h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 text-amber-600 bg-amber-50">
+            <i data-lucide="user-check" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Admitted Patients Wards</span>
+            <div id="stat-active-admitted" class="text-2xl font-black text-slate-800 tracking-tight mt-0.5 font-display">0</div>
+            <p class="text-[10px] text-slate-400 font-medium mt-0.5">Currently in clinical care</p>
+          </div>
+        </div>
+
+        <!-- Metric 2: Discharged -->
+        <div class="bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm flex items-center gap-4 hover-lift">
+          <div class="h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 text-emerald-600 bg-emerald-50">
+            <i data-lucide="log-out" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Officially Discharged</span>
+            <div id="stat-discharged" class="text-2xl font-black text-slate-800 tracking-tight mt-0.5 font-display">0</div>
+            <p class="text-[10px] text-slate-400 font-medium mt-0.5">Departed and checked out</p>
+          </div>
+        </div>
+
+        <!-- Metric 3: Cleared today -->
+        <div class="bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm flex items-center gap-4 hover-lift">
+          <div class="h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 text-blue-600 bg-blue-50">
+            <i data-lucide="shield-check" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Clearance Pass Rate</span>
+            <div id="stat-clearance-rate" class="text-2xl font-black text-slate-800 tracking-tight mt-0.5 font-display">100%</div>
+            <p class="text-[10px] text-slate-400 font-medium mt-0.5">Compliance audit factor</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clearance Ward Board -->
+      <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-6 overflow-hidden">
+        <div>
+          <h3 class="font-bold text-slate-800 font-display text-sm">Admitted Patients Departures & Clearance Board</h3>
+          <p class="text-xs text-slate-400">Verifying that patients have settled all billing invoices, completed all lab pathology runs, and collected all dispensed medicines before discharge authorization</p>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-100 text-xs font-bold text-slate-400 uppercase">
+                <th class="py-3.5 px-4">Patient ID</th>
+                <th class="py-3.5 px-4">Patient Name</th>
+                <th class="py-3.5 px-4 text-center">1. Financial Clearance</th>
+                <th class="py-3.5 px-4 text-center">2. Pharmacy Clearance</th>
+                <th class="py-3.5 px-4 text-center">3. Laboratory Clearance</th>
+                <th class="py-3.5 px-4 text-center">Checkout Status</th>
+                <th class="py-3.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="clearance-board-tbody" class="divide-y divide-slate-50 text-xs text-slate-600">
+              <!-- Injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recently Discharged Patients Ledger -->
+      <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-4 animate-fade-in-up">
+        <div>
+          <h3 class="font-bold text-slate-800 font-display text-sm flex items-center gap-2">
+            <i class="h-5 w-5 text-emerald-500" data-lucide="shield-check"></i>
+            Recently Discharged Patients & Certificates
+          </h3>
+          <p class="text-xs text-slate-400">Archive of officially checked out patients and printable summary certificates</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-100 text-xs font-bold text-slate-400 uppercase">
+                <th class="py-3.5 px-4">Patient ID</th>
+                <th class="py-3.5 px-4">Patient Name</th>
+                <th class="py-3.5 px-4">Demographics</th>
+                <th class="py-3.5 px-4">Departure Date</th>
+                <th class="py-3.5 px-4">Status</th>
+                <th class="py-3.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="discharged-patients-tbody" class="divide-y divide-slate-50 text-xs text-slate-600">
+              <!-- Injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- HIGH-FIDELITY PRINTABLE DISCHARGE SUMMARY CERTIFICATE MODAL -->
+    <div id="discharge-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-xs hidden">
+      <div class="bg-white border border-slate-200 rounded-3xl p-8 w-full max-w-2xl shadow-premium mx-4 animate-fade-in-up flex flex-col justify-between max-h-[90vh] overflow-y-auto">
+        
+        <!-- Printable Certificate Area -->
+        <div id="printable-certificate-area" class="space-y-6 border-4 border-slate-100 p-6 rounded-2xl relative">
+          
+          <!-- Decorative watermark -->
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.03] rotate-12 z-0">
+            <i data-lucide="stethoscope" class="h-80 w-80 text-medical-600"></i>
+          </div>
+
+          <!-- Header Branding -->
+          <div class="flex justify-between items-start border-b border-slate-200 pb-4 relative z-10">
+            <div>
+              <div class="flex items-center gap-2">
+                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-medical-600 to-medical-400 text-white shadow-sm">
+                  <i data-lucide="stethoscope" class="h-5.5 w-5.5"></i>
+                </div>
+                <span class="font-display text-lg font-bold tracking-tight text-slate-800">
+                  CogMedi<span class="text-medical-500">Hospital</span>
+                </span>
+              </div>
+              <p class="text-[9px] text-slate-400 font-bold uppercase mt-1">Smart Healthcare. Better Care.</p>
+            </div>
+            <div class="text-right">
+              <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 text-[9px] font-bold uppercase tracking-wider">Discharge Clearance</span>
+              <div id="cert-no" class="text-xs font-bold text-slate-800 mt-2">No: DC-0001</div>
+              <div id="cert-date" class="text-[9px] text-slate-400 font-medium mt-0.5">23 Jun 2026</div>
+            </div>
+          </div>
+
+          <div class="text-center space-y-1 py-2 relative z-10">
+            <h2 class="font-display text-lg font-black text-slate-800 uppercase tracking-tight">Discharge Summary Certificate</h2>
+            <p class="text-[11px] text-slate-400 font-medium">This document certifies that the patient listed below has been officially cleared and discharged.</p>
+          </div>
+
+          <!-- Patient Information -->
+          <div class="grid grid-cols-2 gap-6 text-[10.5px] bg-slate-50 p-4 rounded-2xl border border-slate-100 relative z-10">
+            <div class="space-y-1.5">
+              <div class="font-bold text-slate-400 uppercase">Patient Profile</div>
+              <div id="c-pat-name" class="font-bold text-slate-850 text-xs">Mohammed Ali</div>
+              <div>ID: <strong id="c-pat-id" class="text-slate-700">P000243</strong></div>
+              <div id="c-pat-details" class="text-slate-500">28 Yrs &bull; Male</div>
+            </div>
+            <div class="space-y-1.5 border-l border-slate-200 pl-6">
+              <div class="font-bold text-slate-400 uppercase">Hospital Admission Parameters</div>
+              <div>Admission Contact: <span id="c-pat-phone" class="text-slate-700">9123456789</span></div>
+              <div class="text-slate-500">Home Address: <span id="c-pat-address" class="truncate max-w-[200px] block">Hyderabad, Telangana</span></div>
+            </div>
+          </div>
+
+          <!-- Medical & Diagnostic Findings -->
+          <div class="space-y-3 relative z-10 text-[11px]">
+            <div class="space-y-1">
+              <div class="text-[10px] font-bold text-slate-400 uppercase">I. Clinical Evaluation & Diagnosis</div>
+              <div class="bg-white border border-slate-100 rounded-xl p-3 text-slate-600 font-medium leading-relaxed">
+                <span class="font-bold text-slate-700">Primary Diagnosed Condition:</span> <span id="c-diagnosis">Acute Appendicitis</span><br/>
+                <span class="font-bold text-slate-700 mt-1 block">Attending Consultant Notes:</span>
+                <p id="c-doctor-notes" class="italic text-[10px] text-slate-500 mt-0.5">Successfully performed laparoscopic appendectomy. Wound healing well. Discharged with post-op care guidelines.</p>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="text-[10px] font-bold text-slate-400 uppercase">II. Discharge Medication Instructions</div>
+              <div class="bg-white border border-slate-100 rounded-xl p-3 text-slate-600 font-medium leading-relaxed">
+                <span class="font-bold text-slate-700">Prescribed Drugs:</span> <span id="c-medication" class="text-medical-700 font-bold">Metformin 1000mg & Amlodipine 5mg</span><br/>
+                <span class="font-bold text-slate-700 mt-1 block">Patient Compliance Intake Instructions:</span>
+                <p id="c-instructions" class="italic text-[10px] text-slate-500 mt-0.5">Metformin twice daily with meals. Amlodipine once daily in the morning.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Clearance stamps and sign-offs -->
+          <div class="grid grid-cols-3 gap-4 pt-4 border-t border-slate-150 text-[9px] text-slate-500 text-center relative z-10">
+            <div class="border border-emerald-100 bg-emerald-50/20 p-2.5 rounded-xl flex flex-col items-center gap-1">
+              <i data-lucide="check-circle-2" class="h-4 w-4 text-emerald-600"></i>
+              <span class="font-bold text-emerald-800 uppercase tracking-wider">Paid & Settled</span>
+              <span class="text-slate-400">Cashier Accounts</span>
+            </div>
+            <div class="border border-emerald-100 bg-emerald-50/20 p-2.5 rounded-xl flex flex-col items-center gap-1">
+              <i data-lucide="check-circle-2" class="h-4 w-4 text-emerald-600"></i>
+              <span class="font-bold text-emerald-800 uppercase tracking-wider">Meds Dispensed</span>
+              <span class="text-slate-400">Hospital Pharmacy</span>
+            </div>
+            <div class="border border-emerald-100 bg-emerald-50/20 p-2.5 rounded-xl flex flex-col items-center gap-1">
+              <i data-lucide="check-circle-2" class="h-4 w-4 text-emerald-600"></i>
+              <span class="font-bold text-emerald-800 uppercase tracking-wider">Official departures</span>
+              <span class="text-slate-400">Discharge Desk</span>
+            </div>
+          </div>
+
+          <!-- Large visual cleared stamp -->
+          <div class="absolute bottom-16 right-10 border-4 border-dashed border-emerald-500/20 text-emerald-500/20 font-black text-xl font-display uppercase tracking-widest px-4 py-2 rounded-xl rotate-12 select-none pointer-events-none">
+            Departures Approved
+          </div>
+
+        </div>
+
+        <!-- Actions -->
+        <div class="flex justify-end gap-2.5 pt-6 border-t border-slate-100 mt-6">
+          <button onclick="closeDischargeModal()" class="rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 font-bold px-5 py-3 text-xs transition-colors cursor-pointer">
+            Close Summary
+          </button>
+          <button onclick="window.print()" class="rounded-xl bg-medical-600 hover:bg-medical-700 text-white font-bold px-6 py-3 text-xs shadow-md shadow-medical-100 transition-all hover:scale-[1.01] flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="printer" class="h-4 w-4"></i> Print Summary
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Layout compilation runner -->
+    <script src="../js/views/layout.js"></script>
+    <script>
+      // 1. Compile layout
+      window.layout.build('DischargeOfficer');
+
+      // DOM elements
+      const tbody = document.getElementById('clearance-board-tbody');
+      const modal = document.getElementById('discharge-modal');
+
+      // 2. Render Departure Clearance Board
+      function renderClearanceBoard() {
+        const patients = window.hospitalModel.getPatients();
+        const bills = window.hospitalModel.getBillingRecords();
+        const treatments = window.hospitalModel.getTreatmentPlans();
+        const labs = window.hospitalModel.getLabOrders();
+
+        // Stats
+        const activeAdmitted = patients.filter(p => p.status === 'ADMITTED').length;
+        const dischargedCount = patients.filter(p => p.status === 'DISCHARGED').length;
+
+        document.getElementById('stat-active-admitted').textContent = activeAdmitted;
+        document.getElementById('stat-discharged').textContent = dischargedCount;
+
+        // Render queue: list all ADMITTED patients to perform checks
+        const admittedPatients = patients.filter(p => p.status === 'ADMITTED');
+
+        if (admittedPatients.length > 0) {
+          tbody.innerHTML = admittedPatients.map(pat => {
+            
+            // CHECK 1: Billing Settled?
+            // Find patient bills
+            const patBills = bills.filter(b => b.patientId === pat.id);
+            const billGenerated = patBills.length > 0;
+            const billSettled = billGenerated && patBills.every(b => b.status === 'PAID');
+            
+            let billIcon = `<i data-lucide="alert-circle" class="h-4.5 w-4.5 text-amber-500"></i>`;
+            let billText = `<span class="text-amber-700 font-semibold">Invoice Awaiting</span>`;
+            if (billGenerated) {
+              if (billSettled) {
+                billIcon = `<i data-lucide="check-circle-2" class="h-4.5 w-4.5 text-emerald-600"></i>`;
+                billText = `<span class="text-emerald-700 font-bold">Paid & Cleared</span>`;
+              } else {
+                billIcon = `<i data-lucide="x-circle" class="h-4.5 w-4.5 text-red-500"></i>`;
+                billText = `<span class="text-red-600 font-bold">Unpaid: ₹${patBills[0].totalAmount.toLocaleString('en-IN')}</span>`;
+              }
+            }
+
+            // CHECK 2: Pharmacy Dispensed?
+            const patRx = treatments.filter(t => t.patientId === pat.id);
+            const rxPrescribed = patRx.length > 0;
+            const rxDispensed = rxPrescribed && patRx.every(t => t.status === 'DISPENSED');
+
+            let rxIcon = `<i data-lucide="help-circle" class="h-4.5 w-4.5 text-slate-300"></i>`;
+            let rxText = `<span class="text-slate-400">None Prescribed</span>`;
+            if (rxPrescribed) {
+              if (rxDispensed) {
+                rxIcon = `<i data-lucide="check-circle-2" class="h-4.5 w-4.5 text-emerald-600"></i>`;
+                rxText = `<span class="text-emerald-700 font-bold">Dispensed</span>`;
+              } else {
+                rxIcon = `<i data-lucide="alert-circle" class="h-4.5 w-4.5 text-amber-500"></i>`;
+                rxText = `<span class="text-amber-700 font-semibold">Meds Pending</span>`;
+              }
+            }
+
+            // CHECK 3: Lab Reports Finalized?
+            const patLabs = labs.filter(l => l.patientId === pat.id);
+            const labsRequested = patLabs.length > 0;
+            const labsCompleted = labsRequested && patLabs.every(l => l.status === 'COMPLETED');
+
+            let labIcon = `<i data-lucide="help-circle" class="h-4.5 w-4.5 text-slate-300"></i>`;
+            let labText = `<span class="text-slate-400">No Tests Ordered</span>`;
+            if (labsRequested) {
+              if (labsCompleted) {
+                labIcon = `<i data-lucide="check-circle-2" class="h-4.5 w-4.5 text-emerald-600"></i>`;
+                labText = `<span class="text-emerald-700 font-bold">Reports Completed</span>`;
+              } else {
+                labIcon = `<i data-lucide="alert-circle" class="h-4.5 w-4.5 text-amber-500"></i>`;
+                labText = `<span class="text-amber-700 font-semibold">Labs Processing</span>`;
+              }
+            }
+
+            // Overall Checkout clearance
+            // Compliance rules:
+            // 1. Bill must be generated and PAID
+            // 2. If Rx is prescribed, they must be DISPENSED
+            // 3. If Labs are ordered, they must be COMPLETED
+            const isFinanciallyCleared = billGenerated && billSettled;
+            const isClinicallyCleared = (!rxPrescribed || rxDispensed) && (!labsRequested || labsCompleted);
+            const isFullyCleared = isFinanciallyCleared && isClinicallyCleared;
+
+            let badgeHtml = '';
+            let actionHtml = '';
+
+            if (isFullyCleared) {
+              badgeHtml = `<span class="inline-block px-2.5 py-1 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100 uppercase tracking-wider">Cleared Departure</span>`;
+              actionHtml = `
+                <button onclick="triggerDischarge('${pat.id}')" class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-1.5 rounded-xl shadow-sm transition-all hover:scale-[1.02] cursor-pointer">
+                  <i data-lucide="log-out" class="h-3.5 w-3.5"></i> Clear & Depart
+                </button>
+              `;
+            } else {
+              badgeHtml = `<span class="inline-block px-2.5 py-1 rounded-full text-[9px] font-bold bg-red-50 text-red-700 border border-red-100 uppercase tracking-wider">Locked Clearance</span>`;
+              actionHtml = `
+                <button class="inline-flex items-center gap-1 bg-slate-100 text-slate-400 font-bold px-3.5 py-1.5 rounded-xl border border-slate-200 cursor-not-allowed" title="Incomplete billing or medical status" disabled>
+                  <i data-lucide="lock" class="h-3.5 w-3.5"></i> Clear Departure
+                </button>
+              `;
+            }
+
+            return `
+              <tr class="hover:bg-slate-50/50 transition-colors">
+                <td class="py-4 px-4 font-bold text-medical-600">${pat.id}</td>
+                <td class="py-4 px-4 font-bold text-slate-850">${pat.name}</td>
+                
+                <td class="py-4 px-4 text-center">
+                  <div class="flex items-center justify-center gap-1.5 text-[11px]">
+                    ${billIcon}
+                    ${billText}
+                  </div>
+                </td>
+                
+                <td class="py-4 px-4 text-center">
+                  <div class="flex items-center justify-center gap-1.5 text-[11px]">
+                    ${rxIcon}
+                    ${rxText}
+                  </div>
+                </td>
+
+                <td class="py-4 px-4 text-center">
+                  <div class="flex items-center justify-center gap-1.5 text-[11px]">
+                    ${labIcon}
+                    ${labText}
+                  </div>
+                </td>
+
+                <td class="py-4 px-4 text-center whitespace-nowrap">
+                  ${badgeHtml}
+                </td>
+
+                <td class="py-4 px-4 text-right whitespace-nowrap">
+                  ${actionHtml}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        } else {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400 font-medium">All admitted patients checked out. Departure board cleared.</td></tr>`;
+        }
+
+        // Render Recently Discharged Patients Archive
+        const dischargedPatients = patients.filter(p => p.status === 'DISCHARGED')
+          .sort((a, b) => new Date(b.registeredDate).getTime() - new Date(a.registeredDate).getTime())
+          .slice(0, 5);
+
+        const dischargedTbody = document.getElementById('discharged-patients-tbody');
+        if (dischargedPatients.length > 0) {
+          dischargedTbody.innerHTML = dischargedPatients.map(pat => {
+            return `
+              <tr class="hover:bg-slate-50/50 transition-colors">
+                <td class="py-3.5 px-4 font-bold text-medical-600">${pat.id}</td>
+                <td class="py-3.5 px-4 font-bold text-slate-850">${pat.name}</td>
+                <td class="py-3.5 px-4 uppercase font-semibold text-slate-400 text-[10px]">${pat.age} yrs &bull; ${pat.gender}</td>
+                <td class="py-3.5 px-4 text-slate-500 font-medium">Cleared Checkout</td>
+                <td class="py-3.5 px-4">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-slate-100 text-slate-600 uppercase">Discharged</span>
+                </td>
+                <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                  <button onclick="openDischargeModal('${pat.id}')" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl border border-slate-200 transition-colors cursor-pointer">
+                    <i data-lucide="file-text" class="h-3 w-3"></i> View Certificate
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        } else {
+          dischargedTbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 font-medium">No recently discharged patients found.</td></tr>`;
+        }
+
+        window.lucide.createIcons();
+      }
+
+      // Action: Clear departure & Discharge
+      window.triggerDischarge = function (patientId) {
+        if (confirm(`Are you sure you want to officially discharge patient ${patientId}? This clears them from active rooms.`)) {
+          // 1. Trigger Controller discharge
+          window.hospitalController.dischargePatient(patientId);
+          
+          // 2. Open printable discharge summary
+          openDischargeModal(patientId);
+          
+          // 3. Re-render
+          renderClearanceBoard();
+        }
+      };
+
+      // Action: Open Modal
+      window.openDischargeModal = function (patientId) {
+        const patient = window.hospitalModel.getPatients().find(p => p.id === patientId);
+        if (!patient) return;
+
+        // Fetch diagnosis from latest EHR
+        const ehrs = window.hospitalModel.getEhrRecords().filter(e => e.patientId === patientId);
+        const latestDiag = ehrs.length > 0 ? ehrs[0].diagnosis : 'No diagnosis entered';
+        const docNotes = ehrs.length > 0 ? ehrs[0].doctorNotes : 'Discharged under stable clinical parameters. Physical activity guidelines and compliance meds explained.';
+
+        // Fetch drugs prescribed
+        const rx = window.hospitalModel.getTreatmentPlans().filter(t => t.patientId === patientId);
+        const meds = rx.length > 0 ? rx[0].medication : 'Amlodipine 5mg & Paracetamol 500mg';
+        const insts = rx.length > 0 ? rx[0].instructions : 'Take once daily in the morning with plenty of fluids.';
+
+        // Populate Modal Details
+        document.getElementById('cert-no').textContent = 'No: DC-' + patientId.replace('P', '');
+        document.getElementById('cert-date').textContent = new Date().toLocaleDateString('en-IN', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        });
+
+        document.getElementById('c-pat-name').textContent = patient.name;
+        document.getElementById('c-pat-id').textContent = patient.id;
+        document.getElementById('c-pat-details').textContent = `${patient.age} Yrs &bull; ${patient.gender}`;
+        document.getElementById('c-pat-phone').textContent = patient.phone;
+        document.getElementById('c-pat-address').textContent = patient.address;
+
+        document.getElementById('c-diagnosis').textContent = latestDiag;
+        document.getElementById('c-doctor-notes').textContent = docNotes;
+        document.getElementById('c-medication').textContent = meds;
+        document.getElementById('c-instructions').textContent = insts;
+
+        modal.classList.remove('hidden');
+        window.lucide.createIcons();
+      };
+
+      // Action: Close Modal
+      window.closeDischargeModal = function () {
+        modal.classList.add('hidden');
+      };
+
+      // Close modal handlers
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeDischargeModal();
+      });
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeDischargeModal();
+      });
+
+      // Initial render
+      renderClearanceBoard();
+    </script>
+  </body>
+</html>

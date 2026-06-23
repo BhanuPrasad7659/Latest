@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hospital Operations Reports | CogMedi Hospital</title>
+    
+    <!-- MVC Script Imports -->
+    <script src="../js/models/hospitalModel.js"></script>
+    <script src="../js/controllers/authController.js"></script>
+    <script src="../js/controllers/hospitalController.js"></script>
+  </head>
+  <body>
+    
+    <!-- Specific Reports Content -->
+    <div id="main-content" class="space-y-8 hidden">
+      
+      <!-- Page Header -->
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm">
+        <div class="space-y-1">
+          <h1 class="text-2xl font-black text-slate-800 font-display">Administrative Analytics & Reports</h1>
+          <p class="text-xs text-slate-500 font-medium">Audit clinical operations, evaluate revenue accounts, and export official CSV worksheets or print PDF dossiers.</p>
+        </div>
+      </div>
+
+      <!-- Quick Metrics Indicator -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <!-- Metric 1: Total Patients -->
+        <div class="bg-white border border-slate-200/60 p-5 rounded-3xl shadow-sm flex items-center gap-3">
+          <div class="h-10 w-10 rounded-xl flex items-center justify-center shrink-0 text-blue-600 bg-blue-50">
+            <i data-lucide="users" class="h-5.5 w-5.5"></i>
+          </div>
+          <div>
+            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Total Registry</span>
+            <div id="stat-total-patients" class="text-lg font-black text-slate-800 mt-0.5">0</div>
+          </div>
+        </div>
+
+        <!-- Metric 2: Admitted Wards -->
+        <div class="bg-white border border-slate-200/60 p-5 rounded-3xl shadow-sm flex items-center gap-3">
+          <div class="h-10 w-10 rounded-xl flex items-center justify-center shrink-0 text-amber-600 bg-amber-50">
+            <i data-lucide="user-check" class="h-5.5 w-5.5"></i>
+          </div>
+          <div>
+            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Active Admissions</span>
+            <div id="stat-admitted-patients" class="text-lg font-black text-slate-800 mt-0.5">0</div>
+          </div>
+        </div>
+
+        <!-- Metric 3: Total settled bills -->
+        <div class="bg-white border border-slate-200/60 p-5 rounded-3xl shadow-sm flex items-center gap-3">
+          <div class="h-10 w-10 rounded-xl flex items-center justify-center shrink-0 text-emerald-600 bg-emerald-50">
+            <i data-lucide="banknote" class="h-5.5 w-5.5"></i>
+          </div>
+          <div>
+            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Revenues Settled</span>
+            <div id="stat-settled-revenue" class="text-lg font-black text-slate-800 mt-0.5">₹0</div>
+          </div>
+        </div>
+
+        <!-- Metric 4: Total lab tests completed -->
+        <div class="bg-white border border-slate-200/60 p-5 rounded-3xl shadow-sm flex items-center gap-3">
+          <div class="h-10 w-10 rounded-xl flex items-center justify-center shrink-0 text-purple-600 bg-purple-50">
+            <i data-lucide="flask-conical" class="h-5.5 w-5.5"></i>
+          </div>
+          <div>
+            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Lab Tests Finalized</span>
+            <div id="stat-completed-labs" class="text-lg font-black text-slate-800 mt-0.5">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Report 1: Revenue Invoices Settlement Ledger -->
+      <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="font-bold text-slate-800 font-display text-base">I. Financial Settlements & Invoicing Ledger</h3>
+            <p class="text-xs text-slate-400">Chronological list of all generated billing invoices and cash payments</p>
+          </div>
+          <!-- Export Actions -->
+          <div class="flex items-center gap-2">
+            <button onclick="exportInvoicesCSV()" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-xl border border-slate-200 transition-colors cursor-pointer text-xs">
+              <i data-lucide="download" class="h-4 w-4"></i> Export CSV
+            </button>
+            <button onclick="window.print()" class="inline-flex items-center gap-1.5 bg-medical-600 hover:bg-medical-700 text-white font-bold px-4 py-2.5 rounded-xl shadow-sm transition-all hover:scale-[1.01] cursor-pointer text-xs">
+              <i data-lucide="printer" class="h-4 w-4"></i> Print PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table id="invoice-report-table" class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-[10px] font-bold text-slate-400 uppercase">
+                <th class="py-3 px-4">Bill ID</th>
+                <th class="py-3 px-4">Patient Details</th>
+                <th class="py-3 px-4">Date Generated</th>
+                <th class="py-3 px-4">Consultation (₹)</th>
+                <th class="py-3 px-4">Lab Pathology (₹)</th>
+                <th class="py-3 px-4">Pharmacy Meds (₹)</th>
+                <th class="py-3 px-4">Accommodations (₹)</th>
+                <th class="py-3 px-4">Total Amount (₹)</th>
+                <th class="py-3 px-4 text-right">Settlement Status</th>
+              </tr>
+            </thead>
+            <tbody id="invoice-report-tbody" class="divide-y divide-slate-50 text-slate-600 font-medium">
+              <!-- Injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Report 2: Clinical Admitted Wards Caseload Report -->
+      <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="font-bold text-slate-800 font-display text-base">II. Clinical Ward Admission Caseload Ledger</h3>
+            <p class="text-xs text-slate-400">Total patient census files currently active or discharged from rooms</p>
+          </div>
+          <!-- Export Actions -->
+          <div class="flex items-center gap-2">
+            <button onclick="exportPatientsCSV()" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2.5 rounded-xl border border-slate-200 transition-colors cursor-pointer text-xs">
+              <i data-lucide="download" class="h-4 w-4"></i> Export CSV
+            </button>
+            <button onclick="window.print()" class="inline-flex items-center gap-1.5 bg-medical-600 hover:bg-medical-700 text-white font-bold px-4 py-2.5 rounded-xl shadow-sm transition-all hover:scale-[1.01] cursor-pointer text-xs">
+              <i data-lucide="printer" class="h-4 w-4"></i> Print PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table id="patient-report-table" class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-[10px] font-bold text-slate-400 uppercase">
+                <th class="py-3 px-4">Patient ID</th>
+                <th class="py-3 px-4">Full Name</th>
+                <th class="py-3 px-4">Age / Gender</th>
+                <th class="py-3 px-4">Contact Phone</th>
+                <th class="py-3 px-4">City Location</th>
+                <th class="py-3 px-4">Date Registered</th>
+                <th class="py-3 px-4 text-right">Admission Status</th>
+              </tr>
+            </thead>
+            <tbody id="patient-report-tbody" class="divide-y divide-slate-50 text-slate-600 font-medium">
+              <!-- Injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Layout compilation runner -->
+    <script src="../js/views/layout.js"></script>
+    <script>
+      // 1. Compile layout for Admin only
+      window.layout.build('Admin');
+
+      // 2. Fetch Data
+      const patients = window.hospitalModel.getPatients();
+      const bills = window.hospitalModel.getBillingRecords();
+      const labs = window.hospitalModel.getLabOrders();
+
+      // 3. Populate Metrics indicators
+      const admittedCount = patients.filter(p => p.status === 'ADMITTED').length;
+      const completedLabs = labs.filter(l => l.status === 'COMPLETED').length;
+      const netPaidRevenue = bills.filter(b => b.status === 'PAID').reduce((sum, b) => sum + b.totalAmount, 0);
+
+      document.getElementById('stat-total-patients').textContent = patients.length;
+      document.getElementById('stat-admitted-patients').textContent = admittedCount;
+      document.getElementById('stat-completed-labs').textContent = completedLabs;
+      document.getElementById('stat-settled-revenue').textContent = '₹' + netPaidRevenue.toLocaleString('en-IN');
+
+      // 4. Render Financial Settlements Ledger
+      const invoiceTbody = document.getElementById('invoice-report-tbody');
+      if (bills.length > 0) {
+        invoiceTbody.innerHTML = bills.map(bill => {
+          const patient = patients.find(p => p.id === bill.patientId) || { name: 'Unknown Patient' };
+          const formattedDate = new Date(bill.generatedDate).toLocaleDateString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+          });
+
+          let statusStyle = 'bg-blue-50 text-blue-750 border border-blue-100';
+          if (bill.status === 'PAID') {
+            statusStyle = 'bg-emerald-50 text-emerald-700 border border-emerald-100';
+          }
+
+          return `
+            <tr class="hover:bg-slate-50/50 transition-colors">
+              <td class="py-3 px-4 font-bold text-medical-600">${bill.id}</td>
+              <td class="py-3 px-4">
+                <div class="font-bold text-slate-800">${patient.name}</div>
+                <div class="text-[9px] text-slate-400 uppercase font-semibold mt-0.5">${bill.patientId}</div>
+              </td>
+              <td class="py-3 px-4 text-slate-500 font-medium">${formattedDate}</td>
+              <td class="py-3 px-4">₹${bill.consultationFee.toLocaleString('en-IN')}</td>
+              <td class="py-3 px-4">₹${bill.labCharges.toLocaleString('en-IN')}</td>
+              <td class="py-3 px-4">₹${bill.medicineCharges.toLocaleString('en-IN')}</td>
+              <td class="py-3 px-4">₹${bill.roomCharges.toLocaleString('en-IN')}</td>
+              <td class="py-3 px-4 font-bold text-slate-800">₹${bill.totalAmount.toLocaleString('en-IN')}</td>
+              <td class="py-3 px-4 text-right">
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${statusStyle}">${bill.status}</span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } else {
+        invoiceTbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400 font-medium">No invoices generated yet.</td></tr>`;
+      }
+
+      // 5. Render Clinical Wards Caseload Ledger
+      const patientTbody = document.getElementById('patient-report-tbody');
+      if (patients.length > 0) {
+        patientTbody.innerHTML = patients.map(pat => {
+          const formattedDate = new Date(pat.registeredDate).toLocaleDateString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric'
+          });
+
+          let statusStyle = 'bg-blue-50 text-blue-700 border border-blue-100';
+          if (pat.status === 'ADMITTED') {
+            statusStyle = 'bg-emerald-50 text-emerald-700 border border-emerald-100';
+          } else if (pat.status === 'DISCHARGED') {
+            statusStyle = 'bg-slate-100 text-slate-600';
+          }
+
+          return `
+            <tr class="hover:bg-slate-50/50 transition-colors">
+              <td class="py-3 px-4 font-bold text-medical-600">${pat.id}</td>
+              <td class="py-3 px-4 font-bold text-slate-805">${pat.name}</td>
+              <td class="py-3 px-4 uppercase font-semibold text-slate-400 text-[10px]">${pat.age} yrs &bull; ${pat.gender}</td>
+              <td class="py-3 px-4 text-slate-500 font-semibold">${pat.phone}</td>
+              <td class="py-3 px-4 truncate max-w-[150px] text-slate-500" title="${pat.address}">${pat.address.split(',')[1] || pat.address}</td>
+              <td class="py-3 px-4 text-slate-500 font-medium">${formattedDate}</td>
+              <td class="py-3 px-4 text-right">
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${statusStyle}">${pat.status}</span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } else {
+        patientTbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 font-medium">No patient files found.</td></tr>`;
+      }
+
+      // --- ADVANCED CLIENT-SIDE CSV EXPORT ENGINES ---
+
+      // Helper to trigger a browser file download
+      function downloadFile(content, fileName, contentType) {
+        const a = document.createElement('a');
+        const file = new Blob([content], { type: contentType });
+        a.href = URL.createObjectURL(file);
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      // Export Invoices CSV
+      window.exportInvoicesCSV = function () {
+        const billsList = window.hospitalModel.getBillingRecords();
+        const patientsList = window.hospitalModel.getPatients();
+
+        if (billsList.length === 0) {
+          alert('No billing records available to export.');
+          return;
+        }
+
+        // Header row
+        let csvContent = 'Bill ID,Patient ID,Patient Name,Date Issued,Consultation Fee,Lab Charges,Medicine Charges,Room Charges,Total Settled,Status\n';
+
+        // Item rows
+        billsList.forEach(b => {
+          const pat = patientsList.find(p => p.id === b.patientId) || { name: 'Unknown Patient' };
+          const row = [
+            b.id,
+            b.patientId,
+            `"${pat.name.replace(/"/g, '""')}"`,
+            new Date(b.generatedDate).toISOString().split('T')[0],
+            b.consultationFee,
+            b.labCharges,
+            b.medicineCharges,
+            b.roomCharges,
+            b.totalAmount,
+            b.status
+          ].join(',');
+          csvContent += row + '\n';
+        });
+
+        downloadFile(csvContent, 'cogmedi_financial_settlements_report.csv', 'text/csv;charset=utf-8;');
+      };
+
+      // Export Patients CSV
+      window.exportPatientsCSV = function () {
+        const patientsList = window.hospitalModel.getPatients();
+
+        if (patientsList.length === 0) {
+          alert('No patient records available to export.');
+          return;
+        }
+
+        // Header row
+        let csvContent = 'Patient ID,Name,Age,Gender,Phone,Address,Date Registered,Status\n';
+
+        // Item rows
+        patientsList.forEach(p => {
+          const row = [
+            p.id,
+            `"${p.name.replace(/"/g, '""')}"`,
+            p.age,
+            p.gender,
+            p.phone,
+            `"${p.address.replace(/"/g, '""')}"`,
+            new Date(p.registeredDate).toISOString().split('T')[0],
+            p.status
+          ].join(',');
+          csvContent += row + '\n';
+        });
+
+        downloadFile(csvContent, 'cogmedi_ward_caseload_report.csv', 'text/csv;charset=utf-8;');
+      };
+
+      window.lucide.createIcons();
+    </script>
+  </body>
+</html>

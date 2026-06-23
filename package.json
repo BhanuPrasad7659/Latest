@@ -1,0 +1,13 @@
+{
+  "name": "cogmedi-hospital",
+  "version": "1.0.0",
+  "description": "CogMedi Hospital Management System - Pure HTML/CSS/JS Frontend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "author": "CogMedi Team",
+  "license": "ISC",
+  "dependencies": {}
+}

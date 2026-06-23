@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/0.5.128-alpha">
+  <PropertyGroup>
+    <!-- Command to run when starting the project (F5 / Start) -->
+    <StartupCommand>node server.js</StartupCommand>
+    
+    <!-- Disable package installations and builds to run pure client-side JS instantly -->
+    <ShouldRunNpmInstall>false</ShouldRunNpmInstall>
+    <ShouldRunBuildScript>false</ShouldRunBuildScript>
+    
+    <!-- JavaScript testing framework configuration -->
+    <JavaScriptTestRoot>.\</JavaScriptTestRoot>
+    <JavaScriptTestFramework>None</JavaScriptTestFramework>
+  </PropertyGroup>
+</Project>

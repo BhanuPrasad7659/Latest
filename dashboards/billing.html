@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Billing Portal | CogMedi Hospital</title>
+    
+    <!-- MVC Script Imports -->
+    <script src="../js/models/hospitalModel.js"></script>
+    <script src="../js/controllers/authController.js"></script>
+    <script src="../js/controllers/hospitalController.js"></script>
+  </head>
+  <body>
+    
+    <!-- Specific Billing Dashboard Content -->
+    <div id="main-content" class="space-y-8 hidden">
+      
+      <!-- Welcome Header Banner -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm">
+        <div class="space-y-1">
+          <h1 class="text-2xl font-black text-slate-800 font-display">Hospital Financial Desk</h1>
+          <p class="text-xs text-slate-500 font-medium">Welcome back, Priya Sharma. Audit medical invoicing, process cashier payments, and compile room admission invoices.</p>
+        </div>
+        <div class="flex items-center gap-3 bg-blue-50 border border-blue-100 p-3 rounded-2xl w-fit">
+          <i data-lucide="credit-card" class="h-5 w-5 text-blue-600"></i>
+          <div class="text-left text-xs">
+            <div class="text-[10px] text-blue-400 font-bold uppercase tracking-wider">Accountant Role</div>
+            <div class="font-bold text-blue-800">Billing Administrator</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Financial Metrics Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Metric 1: Total Receivables -->
+        <div class="bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm flex items-center gap-4 hover-lift">
+          <div class="h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 text-blue-600 bg-blue-50">
+            <i data-lucide="wallet" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Invoiced Amount</span>
+            <div id="stat-bill-total" class="text-2xl font-black text-slate-800 tracking-tight mt-0.5">₹0</div>
+            <p class="text-[10px] text-slate-400 font-medium mt-0.5">Invoices generated in system</p>
+          </div>
+        </div>
+
+        <!-- Metric 2: Pending collection -->
+        <div class="bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm flex items-center gap-4 hover-lift">
+          <div class="h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 text-amber-600 bg-amber-50">
+            <i data-lucide="clock" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Outstanding Receivables</span>
+            <div id="stat-bill-pending" class="text-2xl font-black text-slate-800 tracking-tight mt-0.5">₹0</div>
+            <p class="text-[10px] text-slate-400 font-medium mt-0.5">Unsettled pending bills</p>
+          </div>
+        </div>
+
+        <!-- Metric 3: Collected revenue -->
+        <div class="bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm flex items-center gap-4 hover-lift">
+          <div class="h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 text-emerald-600 bg-emerald-50">
+            <i data-lucide="badge-check" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Collected Net Revenue</span>
+            <div id="stat-bill-paid" class="text-2xl font-black text-slate-800 tracking-tight mt-0.5">₹0</div>
+            <p class="text-[10px] text-slate-400 font-medium mt-0.5">Settled cash/card payments</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Invoicing & Billing Panels -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left: Unpaid Bills Queue Table -->
+        <div class="lg:col-span-2 bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-5 overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-slate-800 font-display text-sm">Unpaid Billing Queue</h3>
+              <p class="text-xs text-slate-400">Patients with active outstanding balances awaiting cashier payment settlement</p>
+            </div>
+            <button onclick="window.location.href='payments.html'" class="text-xs font-bold text-medical-600 hover:underline flex items-center gap-1 cursor-pointer">
+              Open Master Invoices <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-100 text-xs font-bold text-slate-400 uppercase">
+                  <th class="py-3.5 px-4">Bill ID</th>
+                  <th class="py-3.5 px-4">Patient Name</th>
+                  <th class="py-3.5 px-4">Charges Summary</th>
+                  <th class="py-3.5 px-4">Total Balance</th>
+                  <th class="py-3.5 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="unpaid-bills-tbody" class="divide-y divide-slate-50 text-xs text-slate-600">
+                <!-- Injected dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right: Invoice Generator Console & Admissions without Bills -->
+        <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-5 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div>
+              <h3 class="font-bold text-slate-800 font-display text-sm flex items-center gap-2">
+                <i data-lucide="calculator" class="h-5 w-5 text-medical-500"></i>
+                Invoice Generator Console
+              </h3>
+              <p class="text-xs text-slate-400">Compile clinical charges for admitted patients</p>
+            </div>
+
+            <!-- List of admitted patients needing bills -->
+            <div class="space-y-2">
+              <label class="text-[10px] font-bold text-slate-600 uppercase">Admitted Patients Awaiting Invoice</label>
+              <div id="no-invoice-patients" class="space-y-2 max-h-[160px] overflow-y-auto pr-1">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+
+            <!-- Form: Generate Bill (Hidden unless patient selected) -->
+            <div id="bill-form-container" class="hidden border-t border-slate-150 pt-4 space-y-3.5 animate-fade-in-up">
+              <div class="bg-slate-50 border border-slate-100 p-3 rounded-2xl flex justify-between items-center text-xs">
+                <div>
+                  <div id="bill-form-pat-name" class="font-bold text-slate-800">Sunita Rao</div>
+                  <div id="bill-form-pat-id" class="text-[10px] text-slate-400 font-semibold mt-0.5">P000242</div>
+                </div>
+                <button onclick="closeGeneratorForm()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="h-4.5 w-4.5"></i></button>
+              </div>
+
+              <form id="billing-generator-form" class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="space-y-1">
+                    <label class="text-[9px] font-bold text-slate-500 uppercase">Consult Fee (₹)</label>
+                    <input type="number" id="fee-consult" required value="500" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-800 outline-none focus:border-medical-400 focus:bg-white" />
+                  </div>
+                  <div class="space-y-1">
+                    <label class="text-[9px] font-bold text-slate-500 uppercase">Lab Charges (₹)</label>
+                    <input type="number" id="fee-labs" required value="1200" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-800 outline-none focus:border-medical-400 focus:bg-white" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="space-y-1">
+                    <label class="text-[9px] font-bold text-slate-500 uppercase">Medicine Fee (₹)</label>
+                    <input type="number" id="fee-pharmacy" required value="680" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-800 outline-none focus:border-medical-400 focus:bg-white" />
+                  </div>
+                  <div class="space-y-1">
+                    <label class="text-[9px] font-bold text-slate-500 uppercase">Room Charges (₹)</label>
+                    <input type="number" id="fee-room" required value="3000" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-800 outline-none focus:border-medical-400 focus:bg-white" />
+                  </div>
+                </div>
+                
+                <button type="submit" class="w-full flex items-center justify-center gap-1.5 rounded-xl bg-medical-600 hover:bg-medical-700 text-white font-bold py-3 text-xs transition-all hover:scale-[1.01] shadow-md shadow-medical-100 cursor-pointer">
+                  <i data-lucide="plus-circle" class="h-4.5 w-4.5"></i> Compile & Issue Invoice
+                </button>
+              </form>
+            </div>
+
+            <!-- Idle State -->
+            <div id="bill-form-idle" class="py-6 text-center text-slate-400 text-xs font-medium border border-dashed border-slate-100 rounded-3xl flex flex-col items-center justify-center gap-2">
+              <i data-lucide="wallet" class="h-6 w-6 text-slate-200 animate-soft-pulse"></i>
+              Select a patient above to load calculator
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Recently Settled Invoices & Discharge Tracker -->
+      <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-4">
+        <div>
+          <h3 class="font-bold text-slate-800 font-display text-sm flex items-center gap-2">
+            <i data-lucide="shield-check" class="h-5 w-5 text-emerald-500"></i>
+            Recently Settled Invoices & Discharge Tracker
+          </h3>
+          <p class="text-xs text-slate-400">Track real-time clinical discharge progression for paid patients</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-100 text-xs font-bold text-slate-400 uppercase">
+                <th class="py-3.5 px-4">Bill ID</th>
+                <th class="py-3.5 px-4">Patient Details</th>
+                <th class="py-3.5 px-4">Total Settled</th>
+                <th class="py-3.5 px-4">Invoicing Status</th>
+                <th class="py-3.5 px-4 text-right">Clinical Discharge Status</th>
+              </tr>
+            </thead>
+            <tbody id="settled-bills-tbody" class="divide-y divide-slate-50 text-xs text-slate-600">
+              <!-- Injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Layout compilation runner -->
+    <script src="../js/views/layout.js"></script>
+    <script>
+      // 1. Compile layout
+      window.layout.build('BillingOfficer');
+
+      // State
+      let selectedPatientIdForBill = null;
+
+      // DOM elements
+      const tbody = document.getElementById('unpaid-bills-tbody');
+      const noInvoicePatientsEl = document.getElementById('no-invoice-patients');
+      const formContainer = document.getElementById('bill-form-container');
+      const formIdle = document.getElementById('bill-form-idle');
+      
+      const formPatName = document.getElementById('bill-form-pat-name');
+      const formPatId = document.getElementById('bill-form-pat-id');
+      const genForm = document.getElementById('billing-generator-form');
+
+      // 2. Render Financial Statistics & Queues
+      function renderBillingDashboard() {
+        const patients = window.hospitalModel.getPatients();
+        const bills = window.hospitalModel.getBillingRecords();
+
+        // Calculate stats
+        const total = bills.reduce((sum, b) => sum + b.totalAmount, 0);
+        const paid = bills.filter(b => b.status === 'PAID').reduce((sum, b) => sum + b.totalAmount, 0);
+        const pending = bills.filter(b => b.status === 'PENDING').reduce((sum, b) => sum + b.totalAmount, 0);
+
+        document.getElementById('stat-bill-total').textContent = '₹' + total.toLocaleString('en-IN');
+        document.getElementById('stat-bill-pending').textContent = '₹' + pending.toLocaleString('en-IN');
+        document.getElementById('stat-bill-paid').textContent = '₹' + paid.toLocaleString('en-IN');
+
+        // Render Unpaid Bills table
+        const unpaidBills = bills.filter(b => b.status === 'PENDING');
+
+        if (unpaidBills.length > 0) {
+          tbody.innerHTML = unpaidBills.map(bill => {
+            const patient = patients.find(p => p.id === bill.patientId) || { name: 'Unknown Patient', age: 0, gender: 'Male' };
+            const breakdown = `Consult: ₹${bill.consultationFee} | Labs: ₹${bill.labCharges} | Meds: ₹${bill.medicineCharges} | Room: ₹${bill.roomCharges}`;
+
+            return `
+              <tr class="hover:bg-slate-50/50 transition-colors">
+                <td class="py-4 px-4 font-bold text-medical-600">${bill.id}</td>
+                <td class="py-4 px-4">
+                  <div class="font-bold text-slate-800">${patient.name}</div>
+                  <div class="text-[10px] text-slate-400 font-semibold uppercase mt-0.5">${bill.patientId} &bull; ${patient.age} yrs &bull; ${patient.gender}</div>
+                </td>
+                <td class="py-4 px-4 text-slate-500 font-semibold text-[10px] max-w-[220px] truncate" title="${breakdown}">
+                  ${breakdown}
+                </td>
+                <td class="py-4 px-4 font-black text-slate-800 text-xs">₹${bill.totalAmount.toLocaleString('en-IN')}</td>
+                <td class="py-4 px-4 text-right whitespace-nowrap">
+                  <button onclick="triggerPayment('${bill.id}')" class="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold px-3.5 py-1.5 rounded-xl border border-emerald-100 transition-colors cursor-pointer">
+                    <i data-lucide="banknote" class="h-3.5 w-3.5"></i> Collect Cash
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        } else {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-12 text-center text-slate-400 font-medium">All generated invoices settled. Outstanding balance: ₹0</td></tr>`;
+        }
+
+        // Render Patients without bills (Admitted patients with no billing record or whose bill hasn't been generated yet)
+        // Let's filter patients with status = ADMITTED who don't have a bill in the system
+        const admitted = patients.filter(p => p.status === 'ADMITTED');
+        const patientsNeedingInvoice = admitted.filter(pat => {
+          // Check if there is any bill (pending or paid) for this patient ID
+          const hasBill = bills.some(b => b.patientId === pat.id);
+          return !hasBill;
+        });
+
+        if (patientsNeedingInvoice.length > 0) {
+          noInvoicePatientsEl.innerHTML = patientsNeedingInvoice.map(pat => {
+            return `
+              <div onclick="selectPatientForBilling('${pat.id}', '${pat.name}')" class="p-3 rounded-2xl border border-slate-100 bg-slate-50 hover:bg-slate-100/50 cursor-pointer flex justify-between items-center transition-all">
+                <div>
+                  <div class="font-bold text-slate-800 text-xs">${pat.name}</div>
+                  <div class="text-[10px] text-slate-400 font-semibold mt-0.5">${pat.id} &bull; Admitted Wards</div>
+                </div>
+                <button class="inline-flex items-center justify-center h-7 px-3 bg-medical-600 text-white font-bold rounded-lg text-[10px] hover:bg-medical-700 cursor-pointer shadow-sm">
+                  Create
+                </button>
+              </div>
+            `;
+          }).join('');
+        } else {
+          noInvoicePatientsEl.innerHTML = `<div class="py-6 text-center text-slate-400 text-[11px] font-semibold bg-slate-50 border border-slate-100 rounded-2xl">All active admissions invoiced</div>`;
+        }
+
+        // Render Recently Settled Invoices
+        const paidBills = bills.filter(b => b.status === 'PAID')
+          .sort((a, b) => new Date(b.generatedDate).getTime() - new Date(a.generatedDate).getTime())
+          .slice(0, 5);
+
+        const settledTbody = document.getElementById('settled-bills-tbody');
+        if (paidBills.length > 0) {
+          settledTbody.innerHTML = paidBills.map(bill => {
+            const patient = patients.find(p => p.id === bill.patientId) || { name: 'Unknown Patient', age: 0, gender: 'Male', status: 'ADMITTED' };
+            
+            // Clinical discharge status badge
+            let dischargeBadge = '';
+            if (patient.status === 'DISCHARGED') {
+              dischargeBadge = `
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">
+                  <i data-lucide="check-circle-2" class="h-3 w-3"></i> Officially Discharged
+                </span>
+              `;
+            } else if (patient.status === 'ADMITTED') {
+              dischargeBadge = `
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-100 animate-soft-pulse">
+                  <i data-lucide="clock" class="h-3 w-3"></i> Admitted (Awaiting Checkout)
+                </span>
+              `;
+            } else {
+              dischargeBadge = `
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100">
+                  Registered
+                </span>
+              `;
+            }
+
+            return `
+              <tr class="hover:bg-slate-50/50 transition-colors">
+                <td class="py-3.5 px-4 font-bold text-medical-600">${bill.id}</td>
+                <td class="py-3.5 px-4">
+                  <div class="font-bold text-slate-800">${patient.name}</div>
+                  <div class="text-[9px] text-slate-400 font-semibold uppercase mt-0.5">${bill.patientId} &bull; ${patient.age} yrs &bull; ${patient.gender}</div>
+                </td>
+                <td class="py-3.5 px-4 font-black text-slate-800">₹${bill.totalAmount.toLocaleString('en-IN')}</td>
+                <td class="py-3.5 px-4">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100 uppercase">Paid</span>
+                </td>
+                <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                  ${dischargeBadge}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        } else {
+          settledTbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 font-medium">No settled invoices found.</td></tr>`;
+        }
+
+        window.lucide.createIcons();
+      }
+
+      // Action: Select Patient for bill generator
+      window.selectPatientForBilling = function (patId, name) {
+        selectedPatientIdForBill = patId;
+        
+        // Show Form
+        formIdle.classList.add('hidden');
+        formContainer.classList.remove('hidden');
+
+        // Populate
+        formPatName.textContent = name;
+        formPatId.textContent = patId;
+
+        // Fetch their labs & treatment plans to calculate mock fees automatically!
+        const labs = window.hospitalModel.getLabOrders().filter(l => l.patientId === patId);
+        const rx = window.hospitalModel.getTreatmentPlans().filter(t => t.patientId === patId);
+
+        // Dynamic pricing logic!
+        const labCharges = labs.length * 1000; // ₹1000 per test
+        const medCharges = rx.length * 600; // ₹600 per prescription
+
+        document.getElementById('fee-consult').value = 500;
+        document.getElementById('fee-labs').value = labCharges > 0 ? labCharges : 1200;
+        document.getElementById('fee-pharmacy').value = medCharges > 0 ? medCharges : 680;
+        document.getElementById('fee-room').value = 3000;
+      };
+
+      // Action: Close calculator form
+      window.closeGeneratorForm = function () {
+        selectedPatientIdForBill = null;
+        formContainer.classList.add('hidden');
+        formIdle.classList.remove('hidden');
+      };
+
+      // Form Submit: Compile Bill
+      genForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        if (!selectedPatientIdForBill) return;
+
+        const consult = parseInt(document.getElementById('fee-consult').value, 10) || 0;
+        const labs = parseInt(document.getElementById('fee-labs').value, 10) || 0;
+        const meds = parseInt(document.getElementById('fee-pharmacy').value, 10) || 0;
+        const room = parseInt(document.getElementById('fee-room').value, 10) || 0;
+
+        // Trigger Controller generate bill
+        const bill = window.hospitalController.generateBill(selectedPatientIdForBill, consult, labs, meds, room);
+        alert(`Invoice ${bill.id} compiled successfully for ₹${bill.totalAmount}!`);
+        
+        closeGeneratorForm();
+        renderBillingDashboard();
+      });
+
+      // Action: Collect Payment (Process payment)
+      window.triggerPayment = function (billId) {
+        if (confirm(`Are you sure you want to process payment for Invoice ${billId}?`)) {
+          window.hospitalController.processPayment(billId);
+          alert(`Invoice ${billId} has been successfully paid & settled! Room checkout authorized.`);
+          renderBillingDashboard();
+        }
+      };
+
+      // Initial render
+      renderBillingDashboard();
+    </script>
+  </body>
+</html>

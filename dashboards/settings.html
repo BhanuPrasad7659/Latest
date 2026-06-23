@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>System Settings | CogMedi Hospital</title>
+    
+    <!-- MVC Script Imports -->
+    <script src="../js/models/hospitalModel.js"></script>
+    <script src="../js/controllers/authController.js"></script>
+    <script src="../js/controllers/hospitalController.js"></script>
+  </head>
+  <body>
+    
+    <!-- Specific Settings Content -->
+    <div id="main-content" class="space-y-8 hidden">
+      
+      <!-- Page Header -->
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm">
+        <div class="space-y-1">
+          <h1 class="text-2xl font-black text-slate-800 font-display">Portal & Profile Settings</h1>
+          <p class="text-xs text-slate-500 font-medium">Configure employee user profiles, customize hospital branding credentials, and manage database resets.</p>
+        </div>
+      </div>
+
+      <!-- Settings Panels Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left: Profile Summary Card -->
+        <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-6 flex flex-col items-center text-center">
+          <div>
+            <h3 class="font-bold text-slate-800 font-display text-sm">Active Session Profile</h3>
+            <p class="text-[10px] text-slate-400">Authenticated employee credentials and status</p>
+          </div>
+
+          <!-- Avatar -->
+          <div class="relative">
+            <img id="profile-card-avatar" src="https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=150&q=80" alt="Avatar" class="h-24 w-24 rounded-full border-4 border-medical-100 object-cover shadow-md shadow-medical-50" />
+            <span class="absolute bottom-1 right-1 h-5 w-5 rounded-full bg-emerald-500 ring-4 ring-white flex items-center justify-center text-white" title="Session Active">
+              <i data-lucide="check" class="h-3 w-3"></i>
+            </span>
+          </div>
+
+          <!-- Demographics -->
+          <div class="space-y-1">
+            <h2 id="profile-card-name" class="text-lg font-black text-slate-800 font-display">Dr. Ramesh Kumar</h2>
+            <div id="profile-card-role" class="text-xs font-bold text-medical-600 uppercase tracking-wider">Chief Medical Officer</div>
+            <p id="profile-card-email" class="text-[11px] text-slate-400 font-medium">admin@cogmedi.com</p>
+          </div>
+
+          <!-- Additional info -->
+          <div class="w-full border-t border-slate-100 pt-4 text-xs text-slate-500 font-medium text-left space-y-2.5">
+            <div class="flex justify-between">
+              <span class="text-slate-400">Authentication Level:</span>
+              <span id="profile-card-auth" class="font-bold text-slate-700">Role-Based Gatekeeping</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Local DB Status:</span>
+              <span class="font-bold text-emerald-600 flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-emerald-500"></span> Synced</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Configurable Tabs and Settings Form -->
+        <div class="lg:col-span-2 space-y-6">
+          
+          <!-- Tab 1: Profile Customization -->
+          <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-5">
+            <div>
+              <h3 class="font-bold text-slate-800 font-display text-sm flex items-center gap-2">
+                <i data-lucide="user-cog" class="h-5 w-5 text-medical-500"></i>
+                Employee Profile Configurations
+              </h3>
+              <p class="text-xs text-slate-400">Modify session names and email structures (updates navigation bars in real-time)</p>
+            </div>
+            
+            <form id="profile-settings-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <label class="text-[10px] font-bold text-slate-600 uppercase">Employee Full Name</label>
+                <input type="text" id="set-name" required class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-850 outline-none focus:border-medical-400 focus:bg-white" />
+              </div>
+              <div class="space-y-2">
+                <label class="text-[10px] font-bold text-slate-600 uppercase">Contact Email Address</label>
+                <input type="email" id="set-email" required class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-850 outline-none focus:border-medical-400 focus:bg-white" />
+              </div>
+              <div class="sm:col-span-2 flex justify-end">
+                <button type="submit" class="flex items-center gap-2 rounded-xl bg-medical-600 hover:bg-medical-700 text-white font-bold px-5 py-3 text-xs shadow-md shadow-medical-100 transition-all hover:scale-[1.02] cursor-pointer">
+                  <i data-lucide="save" class="h-4.5 w-4.5"></i> Update Profile Credentials
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Tab 2: Admin System Reset & Database Control (Admin-Only) -->
+          <div id="admin-db-control-card" class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-5 border-l-4 border-l-red-500">
+            <div>
+              <h3 class="font-bold text-slate-800 font-display text-sm flex items-center gap-2 text-red-700">
+                <i data-lucide="shield-alert" class="h-5 w-5 text-red-500"></i>
+                Database Control Console (Admin-Only)
+              </h3>
+              <p class="text-xs text-slate-400">Destructive administrative commands for testing and sandbox simulations</p>
+            </div>
+
+            <div class="p-4 bg-red-50/50 border border-red-100 rounded-2xl space-y-3">
+              <div class="text-[11px] text-red-800 font-bold flex items-center gap-1.5">
+                <i data-lucide="alert-triangle" class="h-4.5 w-4.5 text-red-600"></i>
+                CRITICAL SANDBOX ACTION: Database Resets
+              </div>
+              <p class="text-[10.5px] text-red-600 leading-relaxed font-medium">
+                Resetting the database wipes all current modifications, invoices, patient profiles, and medical records from the browser's <code>localStorage</code>. It then re-seeds the database with default baseline mock data. Use this tool to restart the patient journey test simulation from scratch.
+              </p>
+            </div>
+
+            <div class="flex justify-start">
+              <button onclick="triggerDatabaseReset()" class="flex items-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-3 text-xs shadow-md shadow-red-100 transition-all hover:scale-[1.02] cursor-pointer">
+                <i data-lucide="database-backup" class="h-4.5 w-4.5"></i> Reset Database to Seed Values
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Layout compilation runner -->
+    <script src="../js/views/layout.js"></script>
+    <script>
+      // 1. Compile layout for All roles
+      window.layout.build('Doctor'); // Enforce general authentication first (anyone logged in can access settings)
+
+      // 2. Fetch current user session
+      const currentUser = window.hospitalModel.getCurrentUser();
+      const isAdmin = currentUser && currentUser.role === 'Admin';
+
+      // Profile elements references
+      const cardAvatar = document.getElementById('profile-card-avatar');
+      const cardName = document.getElementById('profile-card-name');
+      const cardRole = document.getElementById('profile-card-role');
+      const cardEmail = document.getElementById('profile-card-email');
+      const cardAuth = document.getElementById('profile-card-auth');
+
+      const nameInput = document.getElementById('set-name');
+      const emailInput = document.getElementById('set-email');
+      const profileForm = document.getElementById('profile-settings-form');
+      const dbControlCard = document.getElementById('admin-db-control-card');
+
+      // 3. Populate Profile Panel Details
+      if (currentUser) {
+        cardAvatar.src = currentUser.avatar;
+        cardName.textContent = currentUser.name;
+        cardRole.textContent = currentUser.role;
+        cardEmail.textContent = currentUser.username + '@cogmedi.com';
+        cardAuth.textContent = currentUser.role === 'Admin' ? 'Superuser Administrator' : 'Role-Gate Restrictive';
+
+        nameInput.value = currentUser.name;
+        emailInput.value = currentUser.username + '@cogmedi.com';
+      }
+
+      // Hide or show database reset panel depending on role
+      if (!isAdmin) {
+        dbControlCard.classList.add('hidden');
+      }
+
+      // 4. Form Submit: Update Profile Settings
+      profileForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        if (!currentUser) return;
+
+        const updatedName = nameInput.value.trim();
+        const updatedEmail = emailInput.value.trim();
+
+        if (updatedName && updatedEmail) {
+          // Extract username from email or keep same
+          const cleanUsername = updatedEmail.split('@')[0] || currentUser.username;
+
+          const updatedUser = Object.assign({}, currentUser, {
+            name: updatedName,
+            username: cleanUsername
+          });
+
+          // Save back to model
+          window.hospitalModel.setCurrentUser(updatedUser);
+          alert('Employee profile credentials updated successfully! Changes applied globally.');
+          
+          // Reload page to re-render layouts and topbars
+          window.location.reload();
+        }
+      });
+
+      // 5. Destructive Database Reset
+      window.triggerDatabaseReset = function () {
+        if (confirm('CRITICAL DATABASE RESET:\nAre you sure you want to delete all patient files, lab reports, invoices, and drug prescriptions in the sandbox database?\n\nThis will re-seed local storage with initial default states.')) {
+          // Wipes and re-seeds
+          window.hospitalModel.reset();
+          alert('Database successfully reset to seed default profiles! Sandbox ready for new patient journey simulations.');
+          
+          // Send to roles gateway to restart session
+          window.location.href = '../roles.html';
+        }
+      };
+
+      window.lucide.createIcons();
+    </script>
+  </body>
+</html>

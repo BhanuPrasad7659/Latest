@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Invoices & Payments | CogMedi Hospital</title>
+    
+    <!-- MVC Script Imports -->
+    <script src="../js/models/hospitalModel.js"></script>
+    <script src="../js/controllers/authController.js"></script>
+    <script src="../js/controllers/hospitalController.js"></script>
+  </head>
+  <body>
+    
+    <!-- Specific Payments Page Content -->
+    <div id="main-content" class="space-y-8 hidden">
+      
+      <!-- Page Header -->
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm">
+        <div class="space-y-1">
+          <h1 class="text-2xl font-black text-slate-800 font-display">Invoices & Cashier Registry</h1>
+          <p class="text-xs text-slate-500 font-medium">Browse complete invoicing archives, filter outstanding balances, and print receipt certificates.</p>
+        </div>
+      </div>
+
+      <!-- Filter Bar and Table Card -->
+      <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-6 overflow-hidden">
+        
+        <!-- Filters header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          
+          <!-- Category Tabs -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-2 md:pb-0 text-[11px] font-bold text-slate-500">
+            <button onclick="filterStatus('ALL')" class="status-tab px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer bg-medical-50 text-medical-600 border-medical-250 shadow-xs" data-status="ALL">All Invoices</button>
+            <button onclick="filterStatus('PENDING')" class="status-tab px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer" data-status="PENDING">Pending Payments</button>
+            <button onclick="filterStatus('PAID')" class="status-tab px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer" data-status="PAID">Paid & Settled</button>
+          </div>
+
+          <!-- Search filter -->
+          <div class="relative w-full md:w-72 shrink-0">
+            <i data-lucide="search" class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" id="search-invoices" placeholder="Search bill or patient..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-xs text-slate-850 outline-none transition-all focus:border-medical-400 focus:bg-white focus:ring-2 focus:ring-medical-100" />
+          </div>
+
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-100 text-xs font-bold text-slate-400 uppercase">
+                <th class="py-3.5 px-4">Bill ID</th>
+                <th class="py-3.5 px-4">Patient Details</th>
+                <th class="py-3.5 px-4">Breakdown (Consult / Lab / Rx / Room)</th>
+                <th class="py-3.5 px-4">Date Issued</th>
+                <th class="py-3.5 px-4">Total Bill</th>
+                <th class="py-3.5 px-4">Status</th>
+                <th class="py-3.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="invoices-registry-tbody" class="divide-y divide-slate-50 text-xs text-slate-600">
+              <!-- Injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- HIGH-FIDELITY OFFICIAL INVOICE RECEIPT MODAL -->
+    <div id="receipt-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-xs hidden">
+      <div class="bg-white border border-slate-200 rounded-3xl p-8 w-full max-w-xl shadow-premium mx-4 animate-fade-in-up flex flex-col justify-between max-h-[90vh] overflow-y-auto">
+        
+        <!-- Printable area -->
+        <div id="printable-receipt-area" class="space-y-6">
+          <!-- Header Branding -->
+          <div class="flex justify-between items-start border-b border-slate-200 pb-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-medical-600 to-medical-400 text-white shadow-sm">
+                  <i data-lucide="stethoscope" class="h-5.5 w-5.5"></i>
+                </div>
+                <span class="font-display text-lg font-bold tracking-tight text-slate-800">
+                  CogMedi<span class="text-medical-500">Hospital</span>
+                </span>
+              </div>
+              <p class="text-[9px] text-slate-400 font-bold uppercase mt-1">Smart Healthcare. Better Care.</p>
+            </div>
+            <div class="text-right">
+              <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 text-[10px] font-bold uppercase tracking-wider">Official Receipt</span>
+              <div id="receipt-no" class="text-xs font-bold text-slate-800 mt-2">No: REC0001</div>
+              <div id="receipt-date" class="text-[9px] text-slate-400 font-medium mt-0.5">23 Jun 2026</div>
+            </div>
+          </div>
+
+          <!-- Patient & Hospital Details -->
+          <div class="grid grid-cols-2 gap-6 text-[10px] bg-slate-50 p-4 rounded-2xl border border-slate-100">
+            <div class="space-y-1.5">
+              <div class="font-bold text-slate-400 uppercase">Patient Information</div>
+              <div id="r-pat-name" class="font-bold text-slate-800 text-xs">Mohammed Ali</div>
+              <div>ID: <strong id="r-pat-id" class="text-slate-700">P000243</strong></div>
+              <div id="r-pat-details" class="text-slate-500">28 Yrs &bull; Male</div>
+              <div class="text-[9px] font-bold text-slate-400 uppercase mt-1">Clinical Status: <span id="r-pat-clinical-status" class="font-black uppercase">ADMITTED</span></div>
+            </div>
+            <div class="space-y-1.5 border-l border-slate-200 pl-6">
+              <div class="font-bold text-slate-400 uppercase">Issued By</div>
+              <div class="font-bold text-slate-800">CogMedi Multispeciality Hospital</div>
+              <div class="text-slate-500 leading-normal">Hyderabad, Telangana, India<br/>Phone: +91 9876543210</div>
+            </div>
+          </div>
+
+          <!-- Itemized Breakdown Table -->
+          <div class="space-y-2">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Itemized Statement Summary</div>
+            <table class="w-full text-left text-[11px]">
+              <thead>
+                <tr class="border-b border-slate-200 text-[10px] font-bold text-slate-400 uppercase">
+                  <th class="py-2">Description</th>
+                  <th class="py-2 text-right">Amount (₹)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600 font-medium">
+                <tr>
+                  <td class="py-2.5">Consultation & General Physician Fees</td>
+                  <td id="r-fee-consult" class="py-2.5 text-right">0.00</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5">Laboratory Diagnostic Pathology Services</td>
+                  <td id="r-fee-labs" class="py-2.5 text-right">0.00</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5">Pharmaceutical Dispensed Medications</td>
+                  <td id="r-fee-pharmacy" class="py-2.5 text-right">0.00</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5">Room Accommodations & Ward Services</td>
+                  <td id="r-fee-room" class="py-2.5 text-right">0.00</td>
+                </tr>
+                <tr class="border-t-2 border-slate-200 font-black text-slate-800 text-xs">
+                  <td class="py-3">Grand Total Paid</td>
+                  <td id="r-fee-total" class="py-3 text-right">₹0.00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Signature block -->
+          <div class="flex justify-between items-center pt-4 border-t border-slate-150/60">
+            <div class="text-[9px] text-slate-400 max-w-xs leading-normal">
+              This is a digitally generated official payment certification issued under CogMedi HMS.
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-bold text-slate-800 italic font-display">Priya Sharma</div>
+              <div class="text-[8px] text-slate-400 font-bold uppercase mt-0.5">Cashier In-charge</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Actions -->
+        <div class="flex justify-end gap-2.5 pt-6 border-t border-slate-100 mt-6">
+          <button onclick="closeReceiptModal()" class="rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 font-bold px-5 py-3 text-xs transition-colors cursor-pointer">
+            Close View
+          </button>
+          <button onclick="window.print()" class="rounded-xl bg-medical-600 hover:bg-medical-700 text-white font-bold px-6 py-3 text-xs shadow-md shadow-medical-100 transition-all hover:scale-[1.01] flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="printer" class="h-4 w-4"></i> Print Statement
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Layout compilation runner -->
+    <script src="../js/views/layout.js"></script>
+    <script>
+      // 1. Compile layout
+      window.layout.build('BillingOfficer');
+
+      // State
+      let currentFilterStatus = 'ALL';
+
+      // DOM references
+      const tbody = document.getElementById('invoices-registry-tbody');
+      const searchInput = document.getElementById('search-invoices');
+      const modal = document.getElementById('receipt-modal');
+
+      // 2. Tab Filter
+      window.filterStatus = function (status) {
+        currentFilterStatus = status;
+
+        const tabs = document.querySelectorAll('.status-tab');
+        tabs.forEach(tab => {
+          if (tab.getAttribute('data-status') === status) {
+            tab.className = 'status-tab px-4 py-2 rounded-xl border bg-medical-50 text-medical-600 border-medical-250 shadow-xs font-bold transition-colors cursor-pointer';
+          } else {
+            tab.className = 'status-tab px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-500 font-bold transition-colors cursor-pointer';
+          }
+        });
+
+        renderRegistry();
+      };
+
+      searchInput.addEventListener('input', renderRegistry);
+
+      // 3. Render Registry Table
+      function renderRegistry() {
+        const query = searchInput.value.toLowerCase().trim();
+        const patients = window.hospitalModel.getPatients();
+        let bills = window.hospitalModel.getBillingRecords();
+
+        // Status Filter
+        if (currentFilterStatus !== 'ALL') {
+          bills = bills.filter(b => b.status === currentFilterStatus);
+        }
+
+        // Search Filter
+        if (query) {
+          bills = bills.filter(b => {
+            const patient = patients.find(pat => pat.id === b.patientId) || { name: '' };
+            return b.id.toLowerCase().includes(query) || 
+                   b.patientId.toLowerCase().includes(query) || 
+                   patient.name.toLowerCase().includes(query);
+          });
+               if (bills.length > 0) {
+          tbody.innerHTML = bills.map(bill => {
+            const patient = patients.find(p => p.id === bill.patientId) || { name: 'Unknown Patient', age: 0, gender: 'Male', status: 'ADMITTED' };
+            const formattedDate = new Date(bill.generatedDate).toLocaleDateString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric'
+            });
+
+            // Status style
+            let statusStyle = 'bg-blue-50 text-blue-700 border border-blue-100';
+            if (bill.status === 'PAID') {
+              statusStyle = 'bg-emerald-50 text-emerald-700 border border-emerald-100';
+            }
+
+            // Action triggers
+            let actionHtml = '';
+            if (bill.status === 'PENDING') {
+              actionHtml = `
+                <button onclick="triggerCashierPayment('${bill.id}')" class="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold px-3 py-1.5 rounded-xl border border-emerald-100 transition-colors cursor-pointer">
+                  <i data-lucide="banknote" class="h-3 w-3"></i> Collect Cash
+                </button>
+              `;
+            } else {
+              actionHtml = `
+                <button onclick="openReceiptModal('${bill.id}')" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl border border-slate-200 transition-colors cursor-pointer">
+                  <i data-lucide="file-text" class="h-3 w-3"></i> Receipt Bill
+                </button>
+              `;
+            }
+
+            // Clinical status badge next to name in table
+            let clinicalStatusBadge = '';
+            if (patient.status === 'DISCHARGED') {
+              clinicalStatusBadge = `<span class="ml-2 inline-block px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded text-[8px] font-bold uppercase tracking-wider">Discharged</span>`;
+            } else if (patient.status === 'ADMITTED') {
+              clinicalStatusBadge = `<span class="ml-2 inline-block px-1.5 py-0.5 bg-amber-50 text-amber-700 border border-amber-100 rounded text-[8px] font-bold uppercase tracking-wider animate-soft-pulse">In Wards</span>`;
+            } else {
+              clinicalStatusBadge = `<span class="ml-2 inline-block px-1.5 py-0.5 bg-blue-50 text-blue-700 border border-blue-100 rounded text-[8px] font-bold uppercase tracking-wider">Registered</span>`;
+            }
+
+            return `
+              <tr class="hover:bg-slate-50/50 transition-colors">
+                <td class="py-4 px-4 font-bold text-medical-600">${bill.id}</td>
+                <td class="py-4 px-4 whitespace-nowrap">
+                  <div class="font-bold text-slate-800 flex items-center">${patient.name} ${clinicalStatusBadge}</div>
+                  <div class="text-[10px] text-slate-400 font-semibold uppercase mt-0.5">${bill.patientId} &bull; ${patient.age} &bull; ${patient.gender}</div>
+                </td>
+                <td class="py-4 px-4 text-slate-500 font-medium text-[10px]">
+                  Consult: ₹${bill.consultationFee} &bull; Lab: ₹${bill.labCharges} &bull; Rx: ₹${bill.medicineCharges} &bull; Room: ₹${bill.roomCharges}
+                </td>
+                <td class="py-4 px-4 text-slate-500 font-medium whitespace-nowrap">${formattedDate}</td>
+                <td class="py-4 px-4 font-bold text-slate-800">₹${bill.totalAmount.toLocaleString('en-IN')}</td>
+                <td class="py-4 px-4 whitespace-nowrap">
+                  <span class="inline-block px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider ${statusStyle}">${bill.status}</span>
+                </td>
+                <td class="py-4 px-4 text-right whitespace-nowrap">
+                  ${actionHtml}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        } else {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400 font-medium">No invoices found matching the search criteria.</td></tr>`;
+        }
+
+        window.lucide.createIcons();
+      }
+
+      // Action: Collect Cash
+      window.triggerCashierPayment = function (billId) {
+        if (confirm(`Are you sure you want to collect and settle payment for Invoice ${billId}?`)) {
+          window.hospitalController.processPayment(billId);
+          alert(`Invoice ${billId} has been successfully paid & settled!`);
+          renderRegistry();
+        }
+      };
+
+      // Action: Open Receipt Modal
+      window.openReceiptModal = function (billId) {
+        const bill = window.hospitalModel.getBillingRecords().find(b => b.id === billId);
+        if (!bill) return;
+
+        const patient = window.hospitalModel.getPatients().find(p => p.id === bill.patientId) || { name: 'Unknown Patient', age: 0, gender: 'Male', address: 'Hyderabad' };
+        
+        const formattedDate = new Date(bill.generatedDate).toLocaleDateString('en-IN', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        });
+
+        // Set values
+        document.getElementById('receipt-no').textContent = 'No: REC' + bill.id.replace('BIL', '');
+        document.getElementById('receipt-date').textContent = formattedDate;
+        
+        document.getElementById('r-pat-name').textContent = patient.name;
+        document.getElementById('r-pat-id').textContent = patient.id;
+        document.getElementById('r-pat-details').textContent = `${patient.age} Yrs &bull; ${patient.gender} &bull; ${patient.address}`;
+
+        const clinicalStatusEl = document.getElementById('r-pat-clinical-status');
+        clinicalStatusEl.textContent = patient.status === 'DISCHARGED' ? 'DISCHARGED & CLEARED' : 'ADMITTED (IN WARDS)';
+        if (patient.status === 'DISCHARGED') {
+          clinicalStatusEl.className = 'text-emerald-600 font-black uppercase';
+        } else {
+          clinicalStatusEl.className = 'text-amber-600 font-black uppercase';
+        }
+
+        document.getElementById('r-fee-consult').textContent = bill.consultationFee.toFixed(2);
+        document.getElementById('r-fee-labs').textContent = bill.labCharges.toFixed(2);
+        document.getElementById('r-fee-pharmacy').textContent = bill.medicineCharges.toFixed(2);
+        document.getElementById('r-fee-room').textContent = bill.roomCharges.toFixed(2);
+        document.getElementById('r-fee-total').textContent = '₹' + bill.totalAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+
+        modal.classList.remove('hidden');
+        window.lucide.createIcons();
+      };
+
+      // Action: Close Receipt Modal
+      window.closeReceiptModal = function () {
+        modal.classList.add('hidden');
+      };
+
+      // Close modal on escape or backdrop click
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeReceiptModal();
+      });
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeReceiptModal();
+      });
+
+      // Initial render
+      renderRegistry();
+    </script>
+  </body>
+</html>

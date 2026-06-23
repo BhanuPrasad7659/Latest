@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="CogMedi Hospital Management System - Select your workspace portal." />
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              medical: {
+                50: '#f0f7ff',
+                100: '#e0effe',
+                200: '#bae2fd',
+                300: '#7ccbfd',
+                400: '#38b0f8',
+                500: '#0ea5e9',
+                600: '#0284c7',
+                700: '#0369a1',
+                800: '#07557e',
+                900: '#0c4767',
+                950: '#072e43'
+              }
+            },
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              display: ['Outfit', 'sans-serif']
+            },
+            boxShadow: {
+              premium: '0 4px 20px -2px rgba(14, 165, 233, 0.08), 0 2px 8px -1px rgba(14, 165, 233, 0.04)',
+              'premium-hover': '0 10px 25px -3px rgba(14, 165, 233, 0.15), 0 4px 12px -2px rgba(14, 165, 233, 0.08)',
+              glass: '0 8px 32px 0 rgba(31, 38, 135, 0.07)'
+            }
+          }
+        }
+      }
+    </script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom CSS Styles -->
+    <link rel="stylesheet" href="css/styles.css" />
+    <title>CogMedi Workspace Portals | Smart Healthcare. Better Care.</title>
+  </head>
+  <body class="bg-slate-50 text-slate-900 antialiased overflow-x-hidden font-sans min-h-screen py-16 px-4 md:px-8 lg:px-16 flex flex-col justify-between gradient-mesh">
+    
+    <!-- Mini Brand Header -->
+    <div class="flex items-center gap-2 justify-center mb-10 cursor-pointer" onclick="window.location.href='index.html'">
+      <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-medical-600 to-medical-400 text-white shadow-md shadow-medical-200">
+        <i data-lucide="activity" class="h-6 w-6"></i>
+      </div>
+      <span class="font-display text-xl font-bold tracking-tight text-slate-800">
+        CogMedi<span class="text-medical-500">Hospital</span>
+      </span>
+    </div>
+
+    <div class="max-w-6xl mx-auto flex-1 flex flex-col justify-center space-y-12 w-full">
+      <!-- Page Titles -->
+      <div class="text-center space-y-3">
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight font-display">
+          Select Your Workspace Portal
+        </h1>
+        <p class="text-slate-500 text-xs sm:text-sm max-w-xl mx-auto font-medium">
+          Access your department specific clinical controls. Logins are secured with role-based credentials.
+        </p>
+      </div>
+
+      <!-- 7-Card Grid Layout -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 justify-center">
+        
+        <!-- Admin Card -->
+        <div onclick="window.location.href='login.html?role=admin'" class="relative group bg-white border border-slate-100 rounded-3xl p-6 shadow-sm hover:shadow-premium-hover hover:border-rose-200 transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer">
+          <div class="absolute top-0 right-0 h-28 w-28 bg-gradient-to-bl from-rose-500/5 to-transparent rounded-bl-full pointer-events-none transition-all duration-300 group-hover:scale-110"></div>
+          <div class="space-y-4">
+            <div class="h-12 w-12 rounded-2xl flex items-center justify-center border border-rose-100 bg-rose-50 text-rose-600 shadow-sm"><i data-lucide="shield" class="h-6 w-6"></i></div>
+            <div>
+              <span class="text-[9px] uppercase font-bold tracking-widest text-slate-400">Clinical System</span>
+              <h3 class="font-display font-bold text-slate-800 text-sm group-hover:text-medical-600 transition-colors mt-0.5">Hospital Administrator</h3>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed pr-2">Oversee entire clinic, inspect analytical growth charts, and review systemic health summaries.</p>
+          </div>
+          <div class="mt-6 flex items-center gap-2 text-[11px] font-bold text-slate-700 group-hover:text-medical-600 transition-colors">
+            <span>Open Portal</span>
+            <i data-lucide="arrow-right" class="h-4 w-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </div>
+
+        <!-- Receptionist Card -->
+        <div onclick="window.location.href='login.html?role=receptionist'" class="relative group bg-white border border-slate-100 rounded-3xl p-6 shadow-sm hover:shadow-premium-hover hover:border-blue-200 transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer">
+          <div class="absolute top-0 right-0 h-28 w-28 bg-gradient-to-bl from-blue-500/5 to-transparent rounded-bl-full pointer-events-none transition-all duration-300 group-hover:scale-110"></div>
+          <div class="space-y-4">
+            <div class="h-12 w-12 rounded-2xl flex items-center justify-center border border-blue-100 bg-blue-50 text-blue-600 shadow-sm"><i data-lucide="user-plus" class="h-6 w-6"></i></div>
+            <div>
+              <span class="text-[9px] uppercase font-bold tracking-widest text-slate-400">Clinical System</span>
+              <h3 class="font-display font-bold text-slate-800 text-sm group-hover:text-medical-600 transition-colors mt-0.5">Receptionist Desk</h3>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed pr-2">Register incoming patients, create patient IDs, and manage admission status updates.</p>
+          </div>
+          <div class="mt-6 flex items-center gap-2 text-[11px] font-bold text-slate-700 group-hover:text-medical-600 transition-colors">
+            <span>Open Portal</span>
+            <i data-lucide="arrow-right" class="h-4 w-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </div>
+
+        <!-- Doctor Card -->
+        <div onclick="window.location.href='login.html?role=doctor'" class="relative group bg-white border border-slate-100 rounded-3xl p-6 shadow-sm hover:shadow-premium-hover hover:border-emerald-200 transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer">
+          <div class="absolute top-0 right-0 h-28 w-28 bg-gradient-to-bl from-emerald-500/5 to-transparent rounded-bl-full pointer-events-none transition-all duration-300 group-hover:scale-110"></div>
+          <div class="space-y-4">
+            <div class="h-12 w-12 rounded-2xl flex items-center justify-center border border-emerald-100 bg-emerald-50 text-emerald-600 shadow-sm"><i data-lucide="stethoscope" class="h-6 w-6"></i></div>
+            <div>
+              <span class="text-[9px] uppercase font-bold tracking-widest text-slate-400">Clinical System</span>
+              <h3 class="font-display font-bold text-slate-800 text-sm group-hover:text-medical-600 transition-colors mt-0.5">Physician Portal</h3>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed pr-2">Examine patient profiles, diagnose illnesses, create EHRs, and prescribe medications.</p>
+          </div>
+          <div class="mt-6 flex items-center gap-2 text-[11px] font-bold text-slate-700 group-hover:text-medical-600 transition-colors">
+            <span>Open Portal</span>
+            <i data-lucide="arrow-right" class="h-4 w-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </div>
+
+        <!-- Lab Tech Card -->
+        <div onclick="window.location.href='login.html?role=lab'" class="relative group bg-white border border-slate-100 rounded-3xl p-6 shadow-sm hover:shadow-premium-hover hover:border-purple-200 transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer">
+          <div class="absolute top-0 right-0 h-28 w-28 bg-gradient-to-bl from-purple-500/5 to-transparent rounded-bl-full pointer-events-none transition-all duration-300 group-hover:scale-110"></div>
+          <div class="space-y-4">
+            <div class="h-12 w-12 rounded-2xl flex items-center justify-center border border-purple-100 bg-purple-50 text-purple-600 shadow-sm"><i data-lucide="flask-conical" class="h-6 w-6"></i></div>
+            <div>
+              <span class="text-[9px] uppercase font-bold tracking-widest text-slate-400">Lab Diagnostics</span>
+              <h3 class="font-display font-bold text-slate-800 text-sm group-hover:text-medical-600 transition-colors mt-0.5">Lab Diagnostics</h3>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed pr-2">Receive test orders (CBC, X-Ray), process blood/radiology files, and record findings.</p>
+          </div>
+          <div class="mt-6 flex items-center gap-2 text-[11px] font-bold text-slate-700 group-hover:text-medical-600 transition-colors">
+            <span>Open Portal</span>
+            <i data-lucide="arrow-right" class="h-4 w-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </div>
+
+        <!-- Pharmacist Card -->
+        <div onclick="window.location.href='login.html?role=pharmacist'" class="relative group bg-white border border-slate-100 rounded-3xl p-6 shadow-sm hover:shadow-premium-hover hover:border-orange-200 transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer">
+          <div class="absolute top-0 right-0 h-28 w-28 bg-gradient-to-bl from-orange-500/5 to-transparent rounded-bl-full pointer-events-none transition-all duration-300 group-hover:scale-110"></div>
+          <div class="space-y-4">
+            <div class="h-12 w-12 rounded-2xl flex items-center justify-center border border-orange-100 bg-orange-50 text-orange-600 shadow-sm"><i data-lucide="pills" class="h-6 w-6"></i></div>
+            <div>
+              <span class="text-[9px] uppercase font-bold tracking-widest text-slate-400">Pharmacy Desk</span>
+              <h3 class="font-display font-bold text-slate-800 text-sm group-hover:text-medical-600 transition-colors mt-0.5">Pharmacy Desk</h3>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed pr-2">Review doctor prescriptions, check inventory levels, and dispense drugs to patients.</p>
+          </div>
+          <div class="mt-6 flex items-center gap-2 text-[11px] font-bold text-slate-700 group-hover:text-medical-600 transition-colors">
+            <span>Open Portal</span>
+            <i data-lucide="arrow-right" class="h-4 w-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </div>
+
+        <!-- Billing Card -->
+        <div onclick="window.location.href='login.html?role=billing'" class="relative group bg-white border border-slate-100 rounded-3xl p-6 shadow-sm hover:shadow-premium-hover hover:border-pink-200 transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer">
+          <div class="absolute top-0 right-0 h-28 w-28 bg-gradient-to-bl from-pink-500/5 to-transparent rounded-bl-full pointer-events-none transition-all duration-300 group-hover:scale-110"></div>
+          <div class="space-y-4">
+            <div class="h-12 w-12 rounded-2xl flex items-center justify-center border border-pink-100 bg-pink-50 text-pink-600 shadow-sm"><i data-lucide="credit-card" class="h-6 w-6"></i></div>
+            <div>
+              <span class="text-[9px] uppercase font-bold tracking-widest text-slate-400">Accounts</span>
+              <h3 class="font-display font-bold text-slate-800 text-sm group-hover:text-medical-600 transition-colors mt-0.5">Billing & Payments</h3>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed pr-2">Calculate consultation fees, room rent, lab charges, and receive invoice payments.</p>
+          </div>
+          <div class="mt-6 flex items-center gap-2 text-[11px] font-bold text-slate-700 group-hover:text-medical-600 transition-colors">
+            <span>Open Portal</span>
+            <i data-lucide="arrow-right" class="h-4 w-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </div>
+
+        <!-- Discharge Card -->
+        <div onclick="window.location.href='login.html?role=discharge'" class="relative group bg-white border border-slate-100 rounded-3xl p-6 shadow-sm hover:shadow-premium-hover hover:border-violet-200 transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer">
+          <div class="absolute top-0 right-0 h-28 w-28 bg-gradient-to-bl from-violet-500/5 to-transparent rounded-bl-full pointer-events-none transition-all duration-300 group-hover:scale-110"></div>
+          <div class="space-y-4">
+            <div class="h-12 w-12 rounded-2xl flex items-center justify-center border border-violet-100 bg-violet-50 text-violet-600 shadow-sm"><i data-lucide="log-out" class="h-6 w-6"></i></div>
+            <div>
+              <span class="text-[9px] uppercase font-bold tracking-widest text-slate-400">Discharge Desk</span>
+              <h3 class="font-display font-bold text-slate-800 text-sm group-hover:text-medical-600 transition-colors mt-0.5">Discharge Desk</h3>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed pr-2">Validate payment dues, confirm treatment logs, and compile final discharge summaries.</p>
+          </div>
+          <div class="mt-6 flex items-center gap-2 text-[11px] font-bold text-slate-700 group-hover:text-medical-600 transition-colors">
+            <span>Open Portal</span>
+            <i data-lucide="arrow-right" class="h-4 w-4 group-hover:translate-x-1 transition-transform"></i>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Mini Footer -->
+    <div class="text-center text-[10px] text-slate-400 mt-16 pt-8 border-t border-slate-200/40">
+      &copy; 2026 CogMedi Multispeciality Hospital Portal System. Authorized Personnel Only.
+    </div>
+
+    <script>
+      // Initialize Lucide Icons
+      lucide.createIcons();
+    </script>
+  </body>
+</html>

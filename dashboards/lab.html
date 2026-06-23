@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Laboratory Portal | CogMedi Hospital</title>
+    
+    <!-- MVC Script Imports -->
+    <script src="../js/models/hospitalModel.js"></script>
+    <script src="../js/controllers/authController.js"></script>
+    <script src="../js/controllers/hospitalController.js"></script>
+  </head>
+  <body>
+    
+    <!-- Specific Lab Dashboard Content -->
+    <div id="main-content" class="space-y-8 hidden">
+      
+      <!-- Welcome Header Banner -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm">
+        <div class="space-y-1">
+          <h1 class="text-2xl font-black text-slate-800 font-display">Laboratory Pathology Center</h1>
+          <p class="text-xs text-slate-500 font-medium">Welcome back, Vikram Malhotra. Process biological samples, manage diagnostic imaging queue, and record final test findings.</p>
+        </div>
+        <div class="flex items-center gap-3 bg-amber-50 border border-amber-100 p-3 rounded-2xl w-fit">
+          <i data-lucide="flask-conical" class="h-5 w-5 text-amber-600"></i>
+          <div class="text-left text-xs">
+            <div class="text-[10px] text-amber-400 font-bold uppercase tracking-wider">Technician Role</div>
+            <div class="font-bold text-amber-800">Senior Pathologist</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Metrics Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Metric 1: Total Pathology orders -->
+        <div class="bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm flex items-center gap-4 hover-lift">
+          <div class="h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 text-blue-600 bg-blue-50">
+            <i data-lucide="folder-kanban" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Diagnostic Runs</span>
+            <div id="stat-labs-total" class="text-2xl font-black text-slate-800 tracking-tight mt-0.5">0</div>
+            <p class="text-[10px] text-slate-400 font-medium mt-0.5">Tests ordered in system</p>
+          </div>
+        </div>
+
+        <!-- Metric 2: Pending tests (Ordered & In Progress) -->
+        <div class="bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm flex items-center gap-4 hover-lift">
+          <div class="h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 text-amber-600 bg-amber-50">
+            <i data-lucide="activity" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Active Pending Jobs</span>
+            <div id="stat-labs-pending" class="text-2xl font-black text-slate-800 tracking-tight mt-0.5">0</div>
+            <p class="text-[10px] text-slate-400 font-medium mt-0.5">Awaiting sample or processing</p>
+          </div>
+        </div>
+
+        <!-- Metric 3: Completed tests -->
+        <div class="bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm flex items-center gap-4 hover-lift">
+          <div class="h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 text-emerald-600 bg-emerald-50">
+            <i data-lucide="check-square" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Finalized Reports</span>
+            <div id="stat-labs-completed" class="text-2xl font-black text-slate-800 tracking-tight mt-0.5">0</div>
+            <p class="text-[10px] text-slate-400 font-medium mt-0.5">Completed findings submitted</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lab Job Queue & Result Recording Panel -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left: Active Lab Queue Table -->
+        <div class="lg:col-span-2 bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-4 overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-slate-800 font-display text-sm">Active Lab Investigation Queue</h3>
+              <p class="text-xs text-slate-400">Biological pathology samples to collect, process, and evaluate</p>
+            </div>
+            <button onclick="window.location.href='lab_orders.html'" class="text-xs font-bold text-medical-600 hover:underline flex items-center gap-1 cursor-pointer">
+              Open Full Lab Registry <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-100 text-xs font-bold text-slate-400 uppercase">
+                  <th class="py-3 px-4">Order ID</th>
+                  <th class="py-3 px-4">Patient Details</th>
+                  <th class="py-3 px-4">Test Requested</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="lab-queue-tbody" class="divide-y divide-slate-50 text-xs text-slate-600">
+                <!-- Injected dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right: Diagnostic Result Recorder Form (Shown when active) -->
+        <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-5">
+          <div id="recorder-idle-state">
+            <h3 class="font-bold text-slate-800 font-display text-sm flex items-center gap-2">
+              <i data-lucide="clipboard-list" class="h-5 w-5 text-medical-500"></i>
+              Result Recorder Console
+            </h3>
+            <p class="text-xs text-slate-400 mt-1">Select a pending job from the active queue and click "Record Findings" to write diagnostic descriptions and finalize the investigation.</p>
+            <div class="mt-8 flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-slate-100 rounded-3xl gap-3">
+              <i data-lucide="flask-conical" class="h-10 w-10 text-slate-200 animate-soft-pulse"></i>
+              <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Awaiting Queue Selection</span>
+            </div>
+          </div>
+
+          <div id="recorder-active-state" class="hidden space-y-4 animate-fade-in-up">
+            <div class="pb-3 border-b border-slate-100">
+              <span id="rec-order-id" class="text-[10px] font-bold text-medical-600 bg-medical-50 border border-medical-100 px-2.5 py-0.5 rounded-full">LAB0000</span>
+              <h3 id="rec-patient-name" class="font-bold text-slate-800 font-display text-sm mt-2">Patient Full Name</h3>
+              <p id="rec-test-name" class="text-xs text-slate-400 font-medium">Test Profile: Complete Blood Count</p>
+            </div>
+            
+            <form id="lab-result-form" class="space-y-4">
+              <div class="space-y-2">
+                <label class="text-[10px] font-bold text-slate-600 uppercase">Diagnostic Findings / Metrics Results</label>
+                <textarea id="lab-findings" required rows="4" placeholder="e.g. Hemoglobin: 14.2 g/dL (Normal). Platelets: 250,000 /mcL. White blood cell count within baseline limits." class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-850 outline-none focus:border-medical-400 focus:bg-white"></textarea>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="cancelRecording()" class="flex-1 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 font-bold py-3 text-xs transition-colors cursor-pointer">
+                  Cancel
+                </button>
+                <button type="submit" class="flex-1 rounded-xl bg-medical-600 hover:bg-medical-700 text-white font-bold py-3 text-xs transition-all hover:scale-[1.01] shadow-md shadow-medical-100 cursor-pointer">
+                  Submit & Finalize
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Layout compilation runner -->
+    <script src="../js/views/layout.js"></script>
+    <script>
+      // 1. Compile layout
+      window.layout.build('LabTechnician');
+
+      // 2. State management variables
+      let activeRecordingOrderId = null;
+
+      // DOM elements
+      const tbody = document.getElementById('lab-queue-tbody');
+      const idleState = document.getElementById('recorder-idle-state');
+      const activeState = document.getElementById('recorder-active-state');
+      
+      const recOrderId = document.getElementById('rec-order-id');
+      const recPatientName = document.getElementById('rec-patient-name');
+      const recTestName = document.getElementById('rec-test-name');
+      const findingsInput = document.getElementById('lab-findings');
+      const resultForm = document.getElementById('lab-result-form');
+
+      // 3. Render Lab Queue Table
+      function renderLabQueue() {
+        const patients = window.hospitalModel.getPatients();
+        const orders = window.hospitalModel.getLabOrders();
+
+        // Calculate stats
+        const total = orders.length;
+        const pending = orders.filter(o => o.status !== 'COMPLETED').length;
+        const completed = total - pending;
+
+        document.getElementById('stat-labs-total').textContent = total;
+        document.getElementById('stat-labs-pending').textContent = pending;
+        document.getElementById('stat-labs-completed').textContent = completed;
+
+        // Filter active queue (ORDERED or IN_PROGRESS)
+        const activeQueue = orders.filter(o => o.status !== 'COMPLETED');
+
+        if (activeQueue.length > 0) {
+          tbody.innerHTML = activeQueue.map(order => {
+            const patient = patients.find(p => p.id === order.patientId) || { name: 'Unknown Patient' };
+            
+            // Status badge style
+            let statusStyle = 'bg-blue-50 text-blue-700 border border-blue-100';
+            let actionBtnHtml = '';
+
+            if (order.status === 'ORDERED') {
+              statusStyle = 'bg-blue-50 text-blue-700 border border-blue-100';
+              actionBtnHtml = `
+                <button onclick="startProcessing('${order.id}')" class="inline-flex items-center gap-1 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold px-3 py-1.5 rounded-xl border border-blue-100 transition-colors cursor-pointer text-[10px]">
+                  <i data-lucide="play" class="h-3 w-3"></i> Process Sample
+                </button>
+              `;
+            } else if (order.status === 'IN_PROGRESS') {
+              statusStyle = 'bg-amber-50 text-amber-700 border border-amber-100';
+              actionBtnHtml = `
+                <button onclick="selectOrderForFindings('${order.id}')" class="inline-flex items-center gap-1 bg-medical-50 hover:bg-medical-100 text-medical-700 font-bold px-3 py-1.5 rounded-xl border border-medical-100 transition-colors cursor-pointer text-[10px]">
+                  <i data-lucide="edit" class="h-3 w-3"></i> Record Findings
+                </button>
+              `;
+            }
+
+            return `
+              <tr class="hover:bg-slate-50/50 transition-colors">
+                <td class="py-4 px-4 font-bold text-medical-600">${order.id}</td>
+                <td class="py-4 px-4">
+                  <div class="font-bold text-slate-800">${patient.name}</div>
+                  <div class="text-[10px] text-slate-400 font-semibold uppercase mt-0.5">${order.patientId}</div>
+                </td>
+                <td class="py-4 px-4">
+                  <div class="font-bold text-slate-700">${order.testName}</div>
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold mt-1 uppercase tracking-wider ${statusStyle}">${order.status.replace('_', ' ')}</span>
+                </td>
+                <td class="py-4 px-4 text-right whitespace-nowrap">
+                  ${actionBtnHtml}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        } else {
+          tbody.innerHTML = `<tr><td colspan="4" class="py-12 text-center text-slate-400 font-medium">All biological lab jobs finalized. Queue empty.</td></tr>`;
+        }
+
+        // Refresh icons
+        window.lucide.createIcons();
+      }
+
+      // Action: Process Sample
+      window.startProcessing = function (orderId) {
+        window.hospitalController.updateLabStatus(orderId, 'IN_PROGRESS');
+        renderLabQueue();
+        selectOrderForFindings(orderId);
+      };
+
+      // Action: Select for findings
+      window.selectOrderForFindings = function (orderId) {
+        const order = window.hospitalModel.getLabOrders().find(o => o.id === orderId);
+        if (!order) return;
+
+        const patient = window.hospitalModel.getPatients().find(p => p.id === order.patientId) || { name: 'Unknown Patient' };
+
+        activeRecordingOrderId = orderId;
+        
+        // Show Form State
+        idleState.classList.add('hidden');
+        activeState.classList.remove('hidden');
+
+        // Populate Form details
+        recOrderId.textContent = order.id;
+        recPatientName.textContent = patient.name;
+        recTestName.textContent = 'Test Profile: ' + order.testName;
+        findingsInput.value = '';
+        findingsInput.focus();
+      };
+
+      // Cancel Recording
+      window.cancelRecording = function () {
+        activeRecordingOrderId = null;
+        activeState.classList.add('hidden');
+        idleState.classList.remove('hidden');
+        findingsInput.value = '';
+      };
+
+      // Form Submit: Record results
+      resultForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        if (!activeRecordingOrderId) return;
+
+        const findings = findingsInput.value.trim();
+        if (findings) {
+          window.hospitalController.updateLabStatus(activeRecordingOrderId, 'COMPLETED', findings);
+          alert(`Diagnostic findings saved for lab order ${activeRecordingOrderId} successfully!`);
+          
+          cancelRecording();
+          renderLabQueue();
+        }
+      });
+
+      // Initial queue render
+      renderLabQueue();
+    </script>
+  </body>
+</html>

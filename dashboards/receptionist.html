@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Receptionist Dashboard | CogMedi Hospital</title>
+    
+    <!-- MVC Script Imports -->
+    <script src="../js/models/hospitalModel.js"></script>
+    <script src="../js/controllers/authController.js"></script>
+    <script src="../js/controllers/hospitalController.js"></script>
+  </head>
+  <body>
+    
+    <!-- Specific Receptionist Dashboard Content -->
+    <div id="main-content" class="space-y-8 hidden">
+      
+      <!-- Welcome Header Banner -->
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm">
+        <div class="space-y-1">
+          <h1 class="text-2xl font-black text-slate-800 font-display">Receptionist Desk Dashboard</h1>
+          <p class="text-xs text-slate-500 font-medium">Welcome back, Sarah D'Souza. Maintain patient profiles, register walk-ins, and manage room admissions.</p>
+        </div>
+        <button onclick="window.location.href='admission.html'" class="flex items-center gap-2 rounded-xl bg-medical-600 hover:bg-medical-700 text-white font-bold px-5 py-3 shadow-md shadow-medical-100 transition-all hover:scale-[1.02] cursor-pointer text-xs">
+          <i data-lucide="user-plus" class="h-4.5 w-4.5"></i>
+          Register Patient
+        </button>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Registered Patients -->
+        <div class="bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm flex items-center gap-4">
+          <div class="h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 text-blue-600 bg-blue-50">
+            <i data-lucide="users" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Registered Patients</span>
+            <div id="stat-registered" class="text-2xl font-black text-slate-800 tracking-tight mt-0.5">0</div>
+            <p class="text-[10px] text-slate-400 font-medium mt-0.5">Total profile files</p>
+          </div>
+        </div>
+        
+        <!-- Admitted Patients -->
+        <div class="bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm flex items-center gap-4">
+          <div class="h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 text-emerald-600 bg-emerald-50">
+            <i data-lucide="user-check" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Admitted Patients</span>
+            <div id="stat-admitted" class="text-2xl font-black text-slate-800 tracking-tight mt-0.5">0</div>
+            <p class="text-[10px] text-slate-400 font-medium mt-0.5">Currently in rooms</p>
+          </div>
+        </div>
+
+        <!-- Today's check-ins -->
+        <div class="bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm flex items-center gap-4">
+          <div class="h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 text-purple-600 bg-purple-50">
+            <i data-lucide="calendar" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Today's admissions</span>
+            <div id="stat-today" class="text-2xl font-black text-slate-800 tracking-tight mt-0.5">0</div>
+            <p class="text-[10px] text-slate-400 font-medium mt-0.5">Active caseload today</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions and Table -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Recent Registered Table -->
+        <div class="lg:col-span-2 bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-4 overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-slate-800 font-display text-sm">Recent Registrations</h3>
+              <p class="text-xs text-slate-400">List of latest patient profiles entered into the database</p>
+            </div>
+            <button onclick="window.location.href='admission.html'" class="text-xs font-bold text-medical-600 hover:underline flex items-center gap-1 cursor-pointer">
+              Open Admission Panel <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-100 text-xs font-bold text-slate-400 uppercase">
+                  <th class="py-3 px-4">Patient ID</th>
+                  <th class="py-3 px-4">Name</th>
+                  <th class="py-3 px-4">Contact</th>
+                  <th class="py-3 px-4">City</th>
+                  <th class="py-3 px-4 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="recent-tbody" class="divide-y divide-slate-50 text-xs text-slate-600">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Action Panel & Guides -->
+        <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-5">
+          <div>
+            <h3 class="font-bold text-slate-800 font-display text-sm flex items-center gap-2">
+              <i data-lucide="clipboard-list" class="h-5 w-5 text-medical-500"></i>
+              Admission Checklists
+            </h3>
+            <p class="text-xs text-slate-400">Step-by-step procedures for patient check-ins</p>
+          </div>
+          <div class="space-y-4 text-xs text-slate-600">
+            <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 flex gap-3">
+              <span class="h-5 w-5 bg-medical-100 text-medical-700 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0">1</span>
+              <div>
+                <p class="font-semibold text-slate-800">Register Profile</p>
+                <p class="text-slate-400 text-[10px] mt-0.5">Collect name, age, contact, and home address. System assigns unique Patient ID.</p>
+              </div>
+            </div>
+            <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 flex gap-3">
+              <span class="h-5 w-5 bg-medical-100 text-medical-700 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0">2</span>
+              <div>
+                <p class="font-semibold text-slate-800">Assign Room / Admit</p>
+                <p class="text-slate-400 text-[10px] mt-0.5">If patient requires inpatient treatment, click "Admit Patient" in the list to trigger doctor notifications.</p>
+              </div>
+            </div>
+            <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 flex gap-3">
+              <span class="h-5 w-5 bg-medical-100 text-medical-700 rounded-full flex items-center justify-center font-bold text-[10px] shrink-0">3</span>
+              <div>
+                <p class="font-semibold text-slate-800">Direct to Diagnostic Ward</p>
+                <p class="text-slate-400 text-[10px] mt-0.5">Direct the patient to the attending doctor or consulting cabin for diagnostic checkups.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Layout compilation runner -->
+    <script src="../js/views/layout.js"></script>
+    <script>
+      // 1. Compile Layout
+      window.layout.build('Receptionist');
+
+      // 2. Fetch Data (Model Layer)
+      const patients = window.hospitalModel.getPatients();
+
+      // 3. Perform Calculations (Controller Layer)
+      const totalRegistered = patients.length;
+      const totalAdmitted = patients.filter(p => p.status === 'ADMITTED').length;
+      const today = new Date();
+      const todayCount = patients.filter(p => {
+        const regDate = new Date(p.registeredDate);
+        return regDate.toDateString() === today.toDateString() || p.status === 'ADMITTED';
+      }).length;
+
+      // Update UI Cards
+      document.getElementById('stat-registered').textContent = totalRegistered;
+      document.getElementById('stat-admitted').textContent = totalAdmitted;
+      document.getElementById('stat-today').textContent = todayCount;
+
+      // 4. Render Recent Patients Table
+      const recentPatients = [...patients]
+        .sort((a, b) => new Date(b.registeredDate).getTime() - new Date(a.registeredDate).getTime())
+        .slice(0, 5);
+
+      const tbody = document.getElementById('recent-tbody');
+      if (recentPatients.length > 0) {
+        tbody.innerHTML = recentPatients.map(pat => `
+          <tr class="hover:bg-slate-50/50 transition-colors">
+            <td class="py-3.5 px-4 font-bold text-medical-600">${pat.id}</td>
+            <td class="py-3.5 px-4 font-semibold text-slate-800">${pat.name}</td>
+            <td class="py-3.5 px-4">${pat.phone}</td>
+            <td class="py-3.5 px-4 truncate max-w-[120px]">${pat.address.split(',')[1] || pat.address}</td>
+            <td class="py-3.5 px-4 text-right">
+              <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                pat.status === 'ADMITTED' 
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' 
+                  : pat.status === 'DISCHARGED'
+                  ? 'bg-slate-100 text-slate-600'
+                  : 'bg-blue-50 text-blue-700 border border-blue-100'
+              }">${pat.status}</span>
+            </td>
+          </tr>
+        `).join('');
+      } else {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">No patient profiles registered yet.</td></tr>`;
+      }
+
+      // Refresh icons
+      window.lucide.createIcons();
+    </script>
+  </body>
+</html>

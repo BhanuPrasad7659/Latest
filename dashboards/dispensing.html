@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prescriptions Registry | CogMedi Hospital</title>
+    
+    <!-- MVC Script Imports -->
+    <script src="../js/models/hospitalModel.js"></script>
+    <script src="../js/controllers/authController.js"></script>
+    <script src="../js/controllers/hospitalController.js"></script>
+  </head>
+  <body>
+    
+    <!-- Specific Dispensing Page Content -->
+    <div id="main-content" class="space-y-8 hidden">
+      
+      <!-- Page Header -->
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm">
+        <div class="space-y-1">
+          <h1 class="text-2xl font-black text-slate-800 font-display">Prescriptions Registry</h1>
+          <p class="text-xs text-slate-500 font-medium">Browse complete medication archives, filter treatment plans, and dispatch pharmacy dispenses.</p>
+        </div>
+      </div>
+
+      <!-- Filter Bar and Table Card -->
+      <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-6 overflow-hidden">
+        
+        <!-- Filters header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          
+          <!-- Category Tabs -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-2 md:pb-0 text-[11px] font-bold text-slate-500">
+            <button onclick="filterStatus('ALL')" class="status-tab px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer bg-medical-50 text-medical-600 border-medical-250 shadow-xs" data-status="ALL">All Prescriptions</button>
+            <button onclick="filterStatus('PRESCRIBED')" class="status-tab px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer" data-status="PRESCRIBED">Pending Dispense</button>
+            <button onclick="filterStatus('DISPENSED')" class="status-tab px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer" data-status="DISPENSED">Dispensed</button>
+          </div>
+
+          <!-- Search filter -->
+          <div class="relative w-full md:w-72 shrink-0">
+            <i data-lucide="search" class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" id="search-rx" placeholder="Search drug or patient..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-xs text-slate-850 outline-none transition-all focus:border-medical-400 focus:bg-white focus:ring-2 focus:ring-medical-100" />
+          </div>
+
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-100 text-xs font-bold text-slate-400 uppercase">
+                <th class="py-3.5 px-4">Rx ID</th>
+                <th class="py-3.5 px-4">Patient Details</th>
+                <th class="py-3.5 px-4">Therapy Description</th>
+                <th class="py-3.5 px-4">Prescribed Medication</th>
+                <th class="py-3.5 px-4">Instructions</th>
+                <th class="py-3.5 px-4">Status</th>
+                <th class="py-3.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="rx-registry-tbody" class="divide-y divide-slate-50 text-xs text-slate-600">
+              <!-- Injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Layout compilation runner -->
+    <script src="../js/views/layout.js"></script>
+    <script>
+      // 1. Compile layout
+      window.layout.build('Pharmacist');
+
+      // 2. State management variables
+      let currentFilterStatus = 'ALL';
+
+      // DOM elements
+      const tbody = document.getElementById('rx-registry-tbody');
+      const searchInput = document.getElementById('search-rx');
+
+      // 3. Status Tab Filtering
+      window.filterStatus = function (status) {
+        currentFilterStatus = status;
+        
+        // Style tabs
+        const tabs = document.querySelectorAll('.status-tab');
+        tabs.forEach(tab => {
+          if (tab.getAttribute('data-status') === status) {
+            tab.className = 'status-tab px-4 py-2 rounded-xl border bg-medical-50 text-medical-600 border-medical-250 shadow-xs font-bold transition-colors cursor-pointer';
+          } else {
+            tab.className = 'status-tab px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-500 font-bold transition-colors cursor-pointer';
+          }
+        });
+
+        renderRegistry();
+      };
+
+      // Search input binding
+      searchInput.addEventListener('input', renderRegistry);
+
+      // Render Registry Table
+      function renderRegistry() {
+        const query = searchInput.value.toLowerCase().trim();
+        const patients = window.hospitalModel.getPatients();
+        let plans = window.hospitalModel.getTreatmentPlans();
+
+        // 1. Filter Status
+        if (currentFilterStatus !== 'ALL') {
+          plans = plans.filter(p => p.status === currentFilterStatus);
+        }
+
+        // 2. Filter Search Query
+        if (query) {
+          plans = plans.filter(p => {
+            const patient = patients.find(pat => pat.id === p.patientId) || { name: '' };
+            return p.id.toLowerCase().includes(query) || 
+                   p.description.toLowerCase().includes(query) || 
+                   p.medication.toLowerCase().includes(query) || 
+                   p.patientId.toLowerCase().includes(query) || 
+                   patient.name.toLowerCase().includes(query);
+          });
+        }
+
+        // 3. Render
+        if (plans.length > 0) {
+          tbody.innerHTML = plans.map(plan => {
+            const patient = patients.find(p => p.id === plan.patientId) || { name: 'Unknown Patient', age: 0, gender: 'Male' };
+            const formattedDate = new Date(plan.prescribedDate).toLocaleDateString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric'
+            });
+
+            // Status Badge
+            let statusStyle = 'bg-blue-50 text-blue-700 border border-blue-100';
+            if (plan.status === 'DISPENSED') {
+              statusStyle = 'bg-emerald-50 text-emerald-700 border border-emerald-100';
+            }
+
+            // Row Action Button
+            let actionHtml = '';
+            if (plan.status === 'PRESCRIBED') {
+              actionHtml = `
+                <button onclick="triggerDispense('${plan.id}')" class="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold px-3.5 py-1.5 rounded-xl border border-emerald-100 transition-colors cursor-pointer">
+                  <i data-lucide="package-check" class="h-3.5 w-3.5"></i> Dispense Rx
+                </button>
+              `;
+            } else {
+              actionHtml = `<span class="text-slate-400 text-[10px] font-bold italic">Dispatched</span>`;
+            }
+
+            return `
+              <tr class="hover:bg-slate-50/50 transition-colors">
+                <td class="py-4 px-4 font-bold text-medical-600">${plan.id}</td>
+                <td class="py-4 px-4">
+                  <div class="font-bold text-slate-800">${patient.name}</div>
+                  <div class="text-[10px] text-slate-400 font-semibold uppercase mt-0.5">${plan.patientId} &bull; ${patient.age} &bull; ${patient.gender}</div>
+                </td>
+                <td class="py-4 px-4">
+                  <div class="font-bold text-slate-700">${plan.description}</div>
+                  <div class="text-[9px] text-slate-400 font-semibold uppercase mt-0.5">Prescribed: ${formattedDate}</div>
+                </td>
+                <td class="py-4 px-4">
+                  <span class="font-bold text-slate-800">${plan.medication}</span>
+                  <div class="text-[10px] text-slate-400 font-semibold mt-0.5">Duration: ${plan.duration}</div>
+                </td>
+                <td class="py-4 px-4 max-w-[200px]">
+                  <p class="truncate text-slate-500 italic font-medium" title="${plan.instructions}">${plan.instructions}</p>
+                </td>
+                <td class="py-4 px-4 whitespace-nowrap">
+                  <span class="inline-block px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider ${statusStyle}">${plan.status}</span>
+                </td>
+                <td class="py-4 px-4 text-right whitespace-nowrap">
+                  ${actionHtml}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        } else {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400 font-medium">No prescriptions found matching the criteria.</td></tr>`;
+        }
+
+        // Refresh icons
+        window.lucide.createIcons();
+      }
+
+      // Action: Dispense Medicine
+      window.triggerDispense = function (txId) {
+        if (confirm(`Are you sure you want to dispense prescription package ${txId}?`)) {
+          window.hospitalController.dispenseMedicine(txId);
+          
+          // Deduct inventory if stock data is available
+          const drugs = JSON.parse(localStorage.getItem('cogmedi_drugs') || '[]');
+          const plan = window.hospitalModel.getTreatmentPlans().find(p => p.id === txId);
+          
+          if (plan && drugs.length > 0) {
+            const lowerMed = plan.medication.toLowerCase();
+            const updatedDrugs = drugs.map(d => {
+              const keywords = d.name.split(' ')[0].toLowerCase();
+              if (lowerMed.includes(keywords)) {
+                d.stock = Math.max(0, d.stock - 10);
+              }
+              return d;
+            });
+            localStorage.setItem('cogmedi_drugs', JSON.stringify(updatedDrugs));
+          }
+
+          alert(`Prescription ${txId} dispensed successfully!`);
+          renderRegistry();
+        }
+      };
+
+      // Initial render
+      renderRegistry();
+    </script>
+  </body>
+</html>

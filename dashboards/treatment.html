@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Treatment & Lab Orders | CogMedi Hospital</title>
+    
+    <!-- MVC Script Imports -->
+    <script src="../js/models/hospitalModel.js"></script>
+    <script src="../js/controllers/authController.js"></script>
+    <script src="../js/controllers/hospitalController.js"></script>
+  </head>
+  <body>
+    
+    <!-- Specific Treatment Content -->
+    <div id="main-content" class="space-y-8 hidden">
+      
+      <!-- Page Header -->
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm">
+        <div class="space-y-1">
+          <h1 class="text-2xl font-black text-slate-800 font-display">Clinical Treatment & Lab Desk</h1>
+          <p class="text-xs text-slate-500 font-medium">Formulate medication treatments, prescribe drug therapies, and request laboratory pathology investigations.</p>
+        </div>
+      </div>
+
+      <!-- Main Layout Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left: Patient Selector Directory -->
+        <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-5 flex flex-col h-[720px]">
+          <div>
+            <h3 class="font-bold text-slate-800 font-display text-sm">Select Patient File</h3>
+            <p class="text-[10px] text-slate-400">Choose a patient to manage prescriptions and lab orders</p>
+          </div>
+          
+          <!-- Search -->
+          <div class="relative">
+            <i data-lucide="search" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" id="search-patients" placeholder="Search patients..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-4 text-xs text-slate-850 outline-none transition-all placeholder:text-slate-400 focus:border-medical-400 focus:bg-white" />
+          </div>
+
+          <!-- Patient List (Scrollable) -->
+          <div id="patient-select-list" class="flex-1 overflow-y-auto space-y-2 pr-1">
+            <!-- Injected via JS -->
+          </div>
+        </div>
+
+        <!-- Right: Treatment Panel -->
+        <div class="lg:col-span-2 space-y-6">
+          
+          <!-- State 1: No Selection Alert -->
+          <div id="no-selection-alert" class="bg-white border border-slate-200/60 rounded-3xl p-12 text-center shadow-sm flex flex-col items-center justify-center gap-4 h-[720px]">
+            <div class="h-16 w-16 rounded-3xl bg-medical-50 text-medical-600 flex items-center justify-center shadow-md shadow-medical-50">
+              <i data-lucide="heart-pulse" class="h-8 w-8"></i>
+            </div>
+            <div class="space-y-1 max-w-sm">
+              <h4 class="font-bold text-slate-800 font-display text-sm">No Patient File Loaded</h4>
+              <p class="text-xs text-slate-400">Select a patient profile from the sidebar directory to compile clinical drug therapies, write instructions, and order lab tests.</p>
+            </div>
+          </div>
+
+          <!-- State 2: Active Panel -->
+          <div id="active-treatment-panel" class="hidden space-y-6 animate-fade-in-up">
+            
+            <!-- Patient Demographics Header -->
+            <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-2">
+                  <span id="p-display-id" class="text-xs font-bold text-medical-600 bg-medical-50 border border-medical-100 px-2.5 py-0.5 rounded-full">P000000</span>
+                  <span id="p-display-status" class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold">Admitted</span>
+                </div>
+                <h2 id="p-display-name" class="text-xl font-black text-slate-800 font-display">Patient Full Name</h2>
+                <p class="text-xs text-slate-400 font-semibold uppercase">Age: <strong id="p-display-age" class="text-slate-700">0</strong> &bull; Gender: <strong id="p-display-gender" class="text-slate-700">Male</strong></p>
+              </div>
+              <button onclick="window.location.href='ehr.html?patientId=' + selectedPatientId" class="flex items-center gap-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold px-4 py-2.5 text-xs transition-colors cursor-pointer">
+                <i data-lucide="file-text" class="h-4 w-4"></i> View EHR Diagnosis History
+              </button>
+            </div>
+
+            <!-- Stacked Forms: Write Prescription & Order Labs -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              
+              <!-- 1. Write Prescription Form -->
+              <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-4">
+                <div>
+                  <h3 class="font-bold text-slate-800 font-display text-sm flex items-center gap-2">
+                    <i data-lucide="pills" class="h-5 w-5 text-emerald-500"></i>
+                    Write Rx Prescription
+                  </h3>
+                  <p class="text-xs text-slate-400">Add medications and dispensing instructions</p>
+                </div>
+                <form id="rx-form" class="space-y-3.5">
+                  <div class="space-y-1.5">
+                    <label class="text-[10px] font-bold text-slate-500 uppercase">Therapy / Diagnosis Title</label>
+                    <input type="text" id="rx-desc" required placeholder="e.g. Chronic Hypertension Care Plan" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-850 outline-none focus:border-medical-400 focus:bg-white" />
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="text-[10px] font-bold text-slate-500 uppercase">Medications & Dosage</label>
+                    <input type="text" id="rx-meds" required placeholder="e.g. Amlodipine 5mg & Telmisartan 40mg" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-850 outline-none focus:border-medical-400 focus:bg-white" />
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="text-[10px] font-bold text-slate-500 uppercase">Duration</label>
+                    <input type="text" id="rx-duration" required placeholder="e.g. 30 Days" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-850 outline-none focus:border-medical-400 focus:bg-white" />
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="text-[10px] font-bold text-slate-500 uppercase">Intake Instructions</label>
+                    <textarea id="rx-instructions" required rows="2" placeholder="e.g. Take Amlodipine once daily in the morning, Telmisartan at bedtime..." class="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-850 outline-none focus:border-medical-400 focus:bg-white"></textarea>
+                  </div>
+                  <button type="submit" class="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 text-xs transition-all hover:scale-[1.01] shadow-md shadow-emerald-50 cursor-pointer">
+                    <i data-lucide="plus-circle" class="h-4.5 w-4.5"></i> Prescribe Therapy
+                  </button>
+                </form>
+              </div>
+
+              <!-- 2. Order Lab Diagnostics Form -->
+              <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-4 flex flex-col justify-between">
+                <div class="space-y-4">
+                  <div>
+                    <h3 class="font-bold text-slate-800 font-display text-sm flex items-center gap-2">
+                      <i data-lucide="flask-conical" class="h-5 w-5 text-amber-500"></i>
+                      Order Lab Investigations
+                    </h3>
+                    <p class="text-xs text-slate-400">Request pathology or imaging diagnostics</p>
+                  </div>
+                  <form id="lab-form" class="space-y-4">
+                    <div class="space-y-2">
+                      <label class="text-[10px] font-bold text-slate-500 uppercase">Pathology Test / Profile Name</label>
+                      <select id="lab-test-select" required class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-850 outline-none focus:border-medical-400 focus:bg-white">
+                        <option value="" disabled selected>Select Diagnostic Test</option>
+                        <option value="Complete Blood Count (CBC)">Complete Blood Count (CBC)</option>
+                        <option value="HbA1c & Blood Sugar Profile">HbA1c & Blood Sugar Profile</option>
+                        <option value="Liver Function Test (LFT)">Liver Function Test (LFT)</option>
+                        <option value="Kidney Function Test (KFT)">Kidney Function Test (KFT)</option>
+                        <option value="Lipid Profile (Cholesterols)">Lipid Profile (Cholesterols)</option>
+                        <option value="X-Ray Chest (PA View)">X-Ray Chest (PA View)</option>
+                        <option value="MRI Brain Scan (Contrast)">MRI Brain Scan (Contrast)</option>
+                        <option value="Urine Analysis Routine">Urine Analysis Routine</option>
+                      </select>
+                    </div>
+                    <div class="p-4 bg-amber-50 border border-amber-100 rounded-2xl text-[10px] text-amber-800 font-medium leading-relaxed">
+                      <strong>Clinical Note:</strong> Lab orders route instantly to the laboratory technician. Once results are processed, they will appear on the doctor's dashboard and the patient's EHR file.
+                    </div>
+                    <button type="submit" class="w-full flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 text-xs transition-all hover:scale-[1.01] shadow-md shadow-amber-50 cursor-pointer">
+                      <i data-lucide="flask-conical" class="h-4.5 w-4.5"></i> Order Lab Test
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Treatment History & Lab Status Details -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              
+              <!-- Treatment Plans List -->
+              <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-4">
+                <div>
+                  <h3 class="font-bold text-slate-800 font-display text-sm">Active & Historical Rx Plans</h3>
+                  <p class="text-xs text-slate-400">Medications and therapies prescribed to this patient</p>
+                </div>
+                <div id="tx-list" class="space-y-3 max-h-[300px] overflow-y-auto pr-1">
+                  <!-- Injected via JS -->
+                </div>
+              </div>
+
+              <!-- Lab Orders List -->
+              <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-4">
+                <div>
+                  <h3 class="font-bold text-slate-800 font-display text-sm">Requested Lab Orders</h3>
+                  <p class="text-xs text-slate-400">Pathology investigations status tracker</p>
+                </div>
+                <div id="lab-list" class="space-y-3 max-h-[300px] overflow-y-auto pr-1">
+                  <!-- Injected via JS -->
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Layout compilation runner -->
+    <script src="../js/views/layout.js"></script>
+    <script>
+      // 1. Compile layout
+      window.layout.build('Doctor');
+
+      // 2. State & Data references
+      let selectedPatientId = null;
+
+      const patientListEl = document.getElementById('patient-select-list');
+      const searchInput = document.getElementById('search-patients');
+      const noSelectionAlert = document.getElementById('no-selection-alert');
+      const activePanel = document.getElementById('active-treatment-panel');
+      
+      // Form references
+      const rxForm = document.getElementById('rx-form');
+      const labForm = document.getElementById('lab-form');
+      
+      // List references
+      const txListEl = document.getElementById('tx-list');
+      const labListEl = document.getElementById('lab-list');
+
+      // UI Displays references
+      const dispId = document.getElementById('p-display-id');
+      const dispName = document.getElementById('p-display-name');
+      const dispAge = document.getElementById('p-display-age');
+      const dispGender = document.getElementById('p-display-gender');
+      const dispStatus = document.getElementById('p-display-status');
+
+      // 3. Render Patient Selection Directory
+      function renderPatientDirectory() {
+        const query = searchInput.value.toLowerCase().trim();
+        let patients = window.hospitalModel.getPatients();
+
+        if (query) {
+          patients = patients.filter(p => 
+            p.id.toLowerCase().includes(query) || 
+            p.name.toLowerCase().includes(query)
+          );
+        }
+
+        if (patients.length > 0) {
+          patientListEl.innerHTML = patients.map(p => {
+            const isSelected = p.id === selectedPatientId;
+            return `
+              <div onclick="selectPatient('${p.id}')" class="p-3 rounded-2xl border transition-all cursor-pointer flex justify-between items-center ${
+                isSelected 
+                  ? 'bg-medical-50/50 border-medical-200 shadow-xs' 
+                  : 'bg-slate-50 border-slate-100 hover:bg-slate-100/50'
+              }">
+                <div class="space-y-0.5">
+                  <div class="font-bold text-slate-800 text-xs">${p.name}</div>
+                  <div class="text-[10px] text-slate-400 font-semibold">${p.id} &bull; ${p.age} yrs &bull; ${p.gender}</div>
+                </div>
+                <i data-lucide="chevron-right" class="h-4 w-4 ${isSelected ? 'text-medical-500' : 'text-slate-300'}"></i>
+              </div>
+            `;
+          }).join('');
+        } else {
+          patientListEl.innerHTML = `<div class="py-6 text-center text-slate-400 text-[11px] font-medium">No patient records found.</div>`;
+        }
+
+        // Refresh icons
+        window.lucide.createIcons();
+      }
+
+      searchInput.addEventListener('input', renderPatientDirectory);
+
+      // Select Patient Trigger
+      window.selectPatient = function (id) {
+        selectedPatientId = id;
+        
+        renderPatientDirectory();
+
+        const patient = window.hospitalModel.getPatients().find(p => p.id === id);
+        if (!patient) return;
+
+        // Toggle panel
+        noSelectionAlert.classList.add('hidden');
+        activePanel.classList.remove('hidden');
+
+        // Populate header
+        dispId.textContent = patient.id;
+        dispName.textContent = patient.name;
+        dispAge.textContent = patient.age;
+        dispGender.textContent = patient.gender;
+        dispStatus.textContent = patient.status;
+
+        // Status Badge Style
+        dispStatus.className = `inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold ${
+          patient.status === 'ADMITTED' 
+            ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' 
+            : patient.status === 'DISCHARGED'
+            ? 'bg-slate-100 text-slate-600'
+            : 'bg-blue-50 text-blue-700 border border-blue-100'
+        }`;
+
+        // Populate lists
+        renderTreatmentList(id);
+        renderLabList(id);
+      };
+
+      // Populate Treatments
+      function renderTreatmentList(patientId) {
+        const plans = window.hospitalController.getPatientTreatments(patientId);
+
+        if (plans.length > 0) {
+          txListEl.innerHTML = plans.map(p => {
+            const txDate = new Date(p.prescribedDate).toLocaleDateString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+              year: '2-digit'
+            });
+
+            let badgeStyle = 'bg-amber-50 text-amber-700 border border-amber-100';
+            if (p.status === 'DISPENSED') {
+              badgeStyle = 'bg-emerald-50 text-emerald-700 border border-emerald-100';
+            }
+
+            return `
+              <div class="p-3.5 bg-slate-50 border border-slate-100 rounded-2xl space-y-1.5 animate-fade-in-up">
+                <div class="flex justify-between items-start gap-3">
+                  <div class="font-bold text-slate-800 text-xs">${p.description}</div>
+                  <span class="inline-block px-2 py-0.5 rounded-full text-[8px] font-bold uppercase tracking-wider ${badgeStyle}">${p.status}</span>
+                </div>
+                <div class="text-[11px] text-slate-600 font-medium">
+                  <div class="text-medical-700 font-bold text-xs flex items-center gap-1"><i data-lucide="pills" class="h-3.5 w-3.5 shrink-0 text-medical-500"></i> ${p.medication}</div>
+                  <div class="text-slate-400 font-semibold text-[10px] mt-0.5">Duration: ${p.duration} &bull; Prescribed: ${txDate}</div>
+                  <div class="mt-1 bg-white/70 border border-slate-150 p-2 rounded-lg text-[10px] leading-relaxed italic text-slate-500">${p.instructions}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          txListEl.innerHTML = `
+            <div class="py-10 text-center text-slate-400 text-xs font-medium flex flex-col items-center justify-center gap-2">
+              <i data-lucide="pills" class="h-5 w-5 text-slate-300"></i> No prescriptions formulated yet.
+            </div>
+          `;
+        }
+
+        // Refresh icons
+        window.lucide.createIcons();
+      }
+
+      // Populate Lab Orders
+      function renderLabList(patientId) {
+        const labs = window.hospitalController.getPatientLabs(patientId);
+
+        if (labs.length > 0) {
+          labListEl.innerHTML = labs.map(l => {
+            const labDate = new Date(l.orderedDate).toLocaleDateString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+              year: '2-digit'
+            });
+
+            let statusStyle = 'bg-blue-50 text-blue-700 border border-blue-100';
+            if (l.status === 'IN_PROGRESS') {
+              statusStyle = 'bg-amber-50 text-amber-700 border border-amber-100';
+            } else if (l.status === 'COMPLETED') {
+              statusStyle = 'bg-emerald-50 text-emerald-700 border border-emerald-100';
+            }
+
+            return `
+              <div class="p-3.5 bg-slate-50 border border-slate-100 rounded-2xl space-y-1.5 animate-fade-in-up">
+                <div class="flex justify-between items-start gap-3">
+                  <div class="font-bold text-slate-800 text-xs">${l.testName}</div>
+                  <span class="inline-block px-2 py-0.5 rounded-full text-[8px] font-bold uppercase tracking-wider ${statusStyle}">${l.status.replace('_', ' ')}</span>
+                </div>
+                <div class="text-[10px] text-slate-400 font-semibold">Ordered: ${labDate} &bull; ID: ${l.id}</div>
+                <div class="text-[10px] text-slate-600 bg-white/70 border border-slate-150 p-2 rounded-lg leading-relaxed">
+                  <span class="font-bold text-slate-700">Findings:</span> ${l.result}
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          labListEl.innerHTML = `
+            <div class="py-10 text-center text-slate-400 text-xs font-medium flex flex-col items-center justify-center gap-2">
+              <i data-lucide="flask-conical" class="h-5 w-5 text-slate-300"></i> No lab investigations ordered yet.
+            </div>
+          `;
+        }
+
+        // Refresh icons
+        window.lucide.createIcons();
+      }
+
+      // Prescription Form Submit
+      rxForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        if (!selectedPatientId) return;
+
+        const desc = document.getElementById('rx-desc').value.trim();
+        const meds = document.getElementById('rx-meds').value.trim();
+        const duration = document.getElementById('rx-duration').value.trim();
+        const inst = document.getElementById('rx-instructions').value.trim();
+
+        if (desc && meds && duration && inst) {
+          window.hospitalController.createTreatmentPlan(selectedPatientId, desc, meds, duration, inst);
+          alert('Therapy prescription compiled successfully!');
+          rxForm.reset();
+          renderTreatmentList(selectedPatientId);
+        }
+      });
+
+      // Lab Order Form Submit
+      labForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        if (!selectedPatientId) return;
+
+        const selectEl = document.getElementById('lab-test-select');
+        const testName = selectEl.value;
+
+        if (testName) {
+          window.hospitalController.createLabOrder(selectedPatientId, testName);
+          alert('Lab investigation order placed successfully!');
+          selectEl.selectedIndex = 0;
+          renderLabList(selectedPatientId);
+        }
+      });
+
+      // 4. Initial Checks: Query Params Router
+      const params = new URLSearchParams(window.location.search);
+      const queryPatientId = params.get('patientId');
+
+      renderPatientDirectory();
+
+      if (queryPatientId) {
+        selectPatient(queryPatientId);
+      }
+    </script>
+  </body>
+</html>

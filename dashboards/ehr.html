@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EHR Health Records | CogMedi Hospital</title>
+    
+    <!-- MVC Script Imports -->
+    <script src="../js/models/hospitalModel.js"></script>
+    <script src="../js/controllers/authController.js"></script>
+    <script src="../js/controllers/hospitalController.js"></script>
+  </head>
+  <body>
+    
+    <!-- Specific EHR Content -->
+    <div id="main-content" class="space-y-8 hidden">
+      
+      <!-- Page Header -->
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm">
+        <div class="space-y-1">
+          <h1 class="text-2xl font-black text-slate-800 font-display">Electronic Health Records (EHR)</h1>
+          <p class="text-xs text-slate-500 font-medium">Browse diagnostic history, read clinical evaluations, and register medical consultation logs.</p>
+        </div>
+      </div>
+
+      <!-- Main Layout Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left: Patient Directory Selection Sidebar -->
+        <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-5 flex flex-col h-[600px]">
+          <div>
+            <h3 class="font-bold text-slate-800 font-display text-sm">Select Patient File</h3>
+            <p class="text-[10px] text-slate-400">Choose a patient to view or update their medical records</p>
+          </div>
+          
+          <!-- Search in Sidebar -->
+          <div class="relative">
+            <i data-lucide="search" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" id="search-patients" placeholder="Search patients..." class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-4 text-xs text-slate-850 outline-none transition-all placeholder:text-slate-400 focus:border-medical-400 focus:bg-white" />
+          </div>
+
+          <!-- Patient List (Scrollable) -->
+          <div id="patient-select-list" class="flex-1 overflow-y-auto space-y-2 pr-1">
+            <!-- Injected via JS -->
+          </div>
+        </div>
+
+        <!-- Right: Diagnostic Panel and Record Logs -->
+        <div class="lg:col-span-2 space-y-6">
+          
+          <!-- State 1: No Patient Selected Alert -->
+          <div id="no-selection-alert" class="bg-white border border-slate-200/60 rounded-3xl p-12 text-center shadow-sm flex flex-col items-center justify-center gap-4 h-[600px]">
+            <div class="h-16 w-16 rounded-3xl bg-medical-50 text-medical-600 flex items-center justify-center shadow-md shadow-medical-50">
+              <i data-lucide="folder-open" class="h-8 w-8"></i>
+            </div>
+            <div class="space-y-1 max-w-sm">
+              <h4 class="font-bold text-slate-800 font-display text-sm">No Medical Record Loaded</h4>
+              <p class="text-xs text-slate-400">Select a patient profile from the sidebar directory to review historical diagnostic reports and log new clinical evaluations.</p>
+            </div>
+          </div>
+
+          <!-- State 2: Active Patient File View (Hidden by default) -->
+          <div id="active-record-panel" class="hidden space-y-6 animate-fade-in-up">
+            
+            <!-- Patient Mini Summary Card -->
+            <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-3">
+                <div class="flex items-center gap-2">
+                  <span id="p-display-id" class="text-xs font-bold text-medical-600 bg-medical-50 border border-medical-100 px-2.5 py-0.5 rounded-full">P000000</span>
+                  <span id="p-display-status" class="inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold">Admitted</span>
+                </div>
+                <h2 id="p-display-name" class="text-xl font-black text-slate-800 font-display">Patient Full Name</h2>
+                <div class="text-xs text-slate-400 font-semibold uppercase flex gap-4">
+                  <span>Age: <strong id="p-display-age" class="text-slate-700">0</strong></span>
+                  <span>Gender: <strong id="p-display-gender" class="text-slate-700">Male</strong></span>
+                </div>
+              </div>
+              <div class="space-y-2 border-t sm:border-t-0 sm:border-l border-slate-100 sm:pl-6 pt-3 sm:pt-0 text-xs text-slate-500 font-medium">
+                <div class="flex items-center gap-2"><i data-lucide="phone" class="h-4 text-slate-400"></i> <span id="p-display-phone">9988776655</span></div>
+                <div class="flex items-center gap-2"><i data-lucide="map-pin" class="h-4 text-slate-400"></i> <span id="p-display-address" class="truncate max-w-[220px]">Banjara Hills, Hyderabad</span></div>
+              </div>
+            </div>
+
+            <!-- Log Diagnostic Consultation Form -->
+            <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-4">
+              <div>
+                <h3 class="font-bold text-slate-800 font-display text-sm flex items-center gap-2">
+                  <i data-lucide="file-signature" class="h-5 w-5 text-medical-500"></i>
+                  Register New Consultation Log
+                </h3>
+                <p class="text-xs text-slate-400">Append diagnosed condition and detailed clinical evaluation notes</p>
+              </div>
+              <form id="ehr-log-form" class="space-y-4">
+                <div class="space-y-2">
+                  <label class="text-xs font-bold text-slate-600 uppercase">Diagnosis / Medical Condition</label>
+                  <input type="text" id="ehr-diagnosis" required placeholder="e.g. Acute Gastroenteritis with mild dehydration" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-850 outline-none focus:border-medical-400 focus:bg-white" />
+                </div>
+                <div class="space-y-2">
+                  <label class="text-xs font-bold text-slate-600 uppercase">Clinical Evaluation / Doctor Notes</label>
+                  <textarea id="ehr-notes" required rows="3" placeholder="e.g. Patient complaining of abdominal pain and vomiting. Initiated IV fluids and antiemetics. Stool test ordered..." class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-850 outline-none focus:border-medical-400 focus:bg-white"></textarea>
+                </div>
+                <div class="flex justify-end">
+                  <button type="submit" class="flex items-center gap-2 rounded-xl bg-medical-600 hover:bg-medical-700 text-white font-bold px-5 py-3 text-xs shadow-md shadow-medical-100 transition-all hover:scale-[1.02] cursor-pointer">
+                    <i data-lucide="save" class="h-4.5 w-4.5"></i> Save Consultation Record
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Historical Medical History Files -->
+            <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-4">
+              <div>
+                <h3 class="font-bold text-slate-800 font-display text-sm">Consultation & Diagnosis History</h3>
+                <p class="text-xs text-slate-400">Previous diagnoses logged by hospital practitioners</p>
+              </div>
+              <div id="ehr-history-list" class="space-y-4">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Layout compilation runner -->
+    <script src="../js/views/layout.js"></script>
+    <script>
+      // 1. Compile layout
+      window.layout.build('Doctor');
+
+      // 2. State & Data references
+      let selectedPatientId = null;
+
+      const patientListEl = document.getElementById('patient-select-list');
+      const searchInput = document.getElementById('search-patients');
+      const noSelectionAlert = document.getElementById('no-selection-alert');
+      const activePanel = document.getElementById('active-record-panel');
+      const historyListEl = document.getElementById('ehr-history-list');
+      const ehrForm = document.getElementById('ehr-log-form');
+
+      // UI Displays references
+      const dispId = document.getElementById('p-display-id');
+      const dispName = document.getElementById('p-display-name');
+      const dispAge = document.getElementById('p-display-age');
+      const dispGender = document.getElementById('p-display-gender');
+      const dispPhone = document.getElementById('p-display-phone');
+      const dispAddress = document.getElementById('p-display-address');
+      const dispStatus = document.getElementById('p-display-status');
+
+      // 3. Render Patient Selection Directory
+      function renderPatientDirectory() {
+        const query = searchInput.value.toLowerCase().trim();
+        let patients = window.hospitalModel.getPatients();
+
+        if (query) {
+          patients = patients.filter(p => 
+            p.id.toLowerCase().includes(query) || 
+            p.name.toLowerCase().includes(query)
+          );
+        }
+
+        if (patients.length > 0) {
+          patientListEl.innerHTML = patients.map(p => {
+            const isSelected = p.id === selectedPatientId;
+            return `
+              <div onclick="selectPatient('${p.id}')" class="p-3 rounded-2xl border transition-all cursor-pointer flex justify-between items-center ${
+                isSelected 
+                  ? 'bg-medical-50/50 border-medical-200 shadow-xs' 
+                  : 'bg-slate-50 border-slate-100 hover:bg-slate-100/50'
+              }">
+                <div class="space-y-0.5">
+                  <div class="font-bold text-slate-800 text-xs">${p.name}</div>
+                  <div class="text-[10px] text-slate-400 font-semibold">${p.id} &bull; ${p.age} yrs &bull; ${p.gender}</div>
+                </div>
+                <i data-lucide="chevron-right" class="h-4 w-4 ${isSelected ? 'text-medical-500' : 'text-slate-300'}"></i>
+              </div>
+            `;
+          }).join('');
+        } else {
+          patientListEl.innerHTML = `<div class="py-6 text-center text-slate-400 text-[11px] font-medium">No patient records found.</div>`;
+        }
+
+        // Refresh icons
+        window.lucide.createIcons();
+      }
+
+      // Handle search input
+      searchInput.addEventListener('input', renderPatientDirectory);
+
+      // Select Patient Trigger
+      window.selectPatient = function (id) {
+        selectedPatientId = id;
+        
+        // Refresh sidebar highlighting
+        renderPatientDirectory();
+
+        // Fetch patient details
+        const patient = window.hospitalModel.getPatients().find(p => p.id === id);
+        if (!patient) return;
+
+        // Toggle Views
+        noSelectionAlert.classList.add('hidden');
+        activePanel.classList.remove('hidden');
+
+        // Populate demographical details
+        dispId.textContent = patient.id;
+        dispName.textContent = patient.name;
+        dispAge.textContent = patient.age;
+        dispGender.textContent = patient.gender;
+        dispPhone.textContent = patient.phone;
+        dispAddress.textContent = patient.address;
+        dispStatus.textContent = patient.status;
+
+        // Status Badge Style
+        dispStatus.className = `inline-block px-2.5 py-0.5 rounded-full text-[9px] font-bold ${
+          patient.status === 'ADMITTED' 
+            ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' 
+            : patient.status === 'DISCHARGED'
+            ? 'bg-slate-100 text-slate-600'
+            : 'bg-blue-50 text-blue-700 border border-blue-100'
+        }`;
+
+        // Populate Medical History logs
+        renderEhrHistory(id);
+      };
+
+      // Populate EHR History List
+      function renderEhrHistory(patientId) {
+        const records = window.hospitalController.getPatientEhrs(patientId);
+
+        if (records.length > 0) {
+          historyListEl.innerHTML = records.map(rec => {
+            const logDate = new Date(rec.visitDate).toLocaleString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit'
+            });
+
+            return `
+              <div class="p-4 bg-slate-50 border border-slate-100 rounded-2xl space-y-2 animate-fade-in-up">
+                <div class="flex justify-between items-start gap-4">
+                  <div class="font-bold text-slate-800 text-xs flex items-center gap-1.5">
+                    <span class="h-2 w-2 rounded-full bg-medical-500"></span>
+                    ${rec.diagnosis}
+                  </div>
+                  <span class="text-[9px] text-slate-400 font-bold whitespace-nowrap">${logDate}</span>
+                </div>
+                <p class="text-xs text-slate-600 font-medium leading-relaxed bg-white/60 p-3 rounded-xl border border-slate-150/50">
+                  ${rec.doctorNotes}
+                </p>
+                <div class="text-[10px] text-slate-400 font-bold text-right flex items-center justify-end gap-1">
+                  <i data-lucide="stethoscope" class="h-3.5 w-3.5 text-slate-300"></i> Evaluated by: Dr. Ananya Reddy
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          historyListEl.innerHTML = `
+            <div class="py-8 text-center text-slate-400 font-medium text-xs bg-slate-50 border border-slate-100 rounded-2xl flex flex-col items-center justify-center gap-2">
+              <i data-lucide="file-warning" class="h-6 w-6 text-slate-300"></i>
+              No medical records logged yet.
+            </div>
+          `;
+        }
+
+        // Refresh icons
+        window.lucide.createIcons();
+      }
+
+      // Handle Form Submit
+      ehrForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        if (!selectedPatientId) return;
+
+        const diagnosisInput = document.getElementById('ehr-diagnosis');
+        const notesInput = document.getElementById('ehr-notes');
+
+        const diagnosis = diagnosisInput.value.trim();
+        const notes = notesInput.value.trim();
+
+        if (diagnosis && notes) {
+          // Trigger controller log
+          window.hospitalController.createEhrRecord(selectedPatientId, diagnosis, notes);
+          alert('Consultation diagnostic record logged successfully!');
+          
+          diagnosisInput.value = '';
+          notesInput.value = '';
+          
+          // Re-render
+          renderEhrHistory(selectedPatientId);
+        }
+      });
+
+      // 4. Initial Checks: Query Params Router
+      const params = new URLSearchParams(window.location.search);
+      const queryPatientId = params.get('patientId');
+
+      renderPatientDirectory();
+
+      if (queryPatientId) {
+        selectPatient(queryPatientId);
+      }
+    </script>
+  </body>
+</html>

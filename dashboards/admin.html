@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard | CogMedi Hospital</title>
+    
+    <!-- MVC Script Imports -->
+    <script src="../js/models/hospitalModel.js"></script>
+    <script src="../js/controllers/authController.js"></script>
+    <script src="../js/controllers/hospitalController.js"></script>
+    
+    <!-- Chart.js CDN for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    
+    <!-- Specific Admin Dashboard Content -->
+    <div id="main-content" class="space-y-8 hidden">
+      
+      <!-- Welcome Header Banner -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-medical-600 to-medical-500 p-6 rounded-3xl text-white shadow-premium relative overflow-hidden">
+        <div class="absolute top-0 right-0 h-40 w-40 bg-white/5 rounded-full -mr-10 -mt-10 pointer-events-none"></div>
+        <div class="space-y-1 z-10">
+          <h1 class="text-2xl sm:text-3xl font-black font-display tracking-tight">Admin Operations Command</h1>
+          <p class="text-xs text-medical-100 font-medium">Welcome back, Dr. Ramesh Kumar. Real-time diagnostic metrics are looking optimal.</p>
+        </div>
+        <div class="flex items-center gap-3 bg-white/10 backdrop-blur-md border border-white/20 p-3 rounded-2xl z-10 w-fit">
+          <i data-lucide="calendar" class="h-5 w-5 text-medical-200"></i>
+          <div class="text-left text-xs">
+            <div class="text-[10px] text-medical-200 font-bold uppercase tracking-wider">System Status</div>
+            <div class="font-bold text-white">Online & Resilient</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Stats Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6">
+        <!-- Card 1: Patients -->
+        <div class="bg-white border border-slate-200/60 rounded-3xl p-5 shadow-sm hover-lift flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">Total Patients</span>
+            <div class="h-10 w-10 rounded-xl flex items-center justify-center border border-blue-100 bg-blue-50 text-blue-600"><i data-lucide="users" class="h-5.5 w-5.5"></i></div>
+          </div>
+          <div class="mt-4">
+            <div id="stat-total-patients" class="text-2xl font-black text-slate-800 tracking-tight">0</div>
+            <div class="text-[10px] text-slate-400 font-medium mt-0.5">Registered in database</div>
+          </div>
+        </div>
+        <!-- Card 2: Admissions -->
+        <div class="bg-white border border-slate-200/60 rounded-3xl p-5 shadow-sm hover-lift flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">Active Wards</span>
+            <div class="h-10 w-10 rounded-xl flex items-center justify-center border border-emerald-100 bg-emerald-50 text-emerald-600"><i data-lucide="user-check" class="h-5.5 w-5.5"></i></div>
+          </div>
+          <div class="mt-4">
+            <div id="stat-active-admissions" class="text-2xl font-black text-slate-800 tracking-tight">0</div>
+            <div class="text-[10px] text-slate-400 font-medium mt-0.5">Currently admitted</div>
+          </div>
+        </div>
+        <!-- Card 3: Doctors -->
+        <div class="bg-white border border-slate-200/60 rounded-3xl p-5 shadow-sm hover-lift flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">Attending Doctors</span>
+            <div class="h-10 w-10 rounded-xl flex items-center justify-center border border-purple-100 bg-purple-50 text-purple-600"><i data-lucide="stethoscope" class="h-5.5 w-5.5"></i></div>
+          </div>
+          <div class="mt-4">
+            <div class="text-2xl font-black text-slate-800 tracking-tight">200+</div>
+            <div class="text-[10px] text-slate-400 font-medium mt-0.5">On-duty 24/7</div>
+          </div>
+        </div>
+        <!-- Card 4: Revenue -->
+        <div class="bg-white border border-slate-200/60 rounded-3xl p-5 shadow-sm hover-lift flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">Total Revenue</span>
+            <div class="h-10 w-10 rounded-xl flex items-center justify-center border border-amber-100 bg-amber-50 text-amber-600"><i data-lucide="indian-rupee" class="h-5.5 w-5.5"></i></div>
+          </div>
+          <div class="mt-4">
+            <div id="stat-revenue" class="text-2xl font-black text-slate-800 tracking-tight">₹0</div>
+            <div class="text-[10px] text-slate-400 font-medium mt-0.5">Settled paid bills</div>
+          </div>
+        </div>
+        <!-- Card 5: Labs -->
+        <div class="bg-white border border-slate-200/60 rounded-3xl p-5 shadow-sm hover-lift flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">Pending Labs</span>
+            <div class="h-10 w-10 rounded-xl flex items-center justify-center border border-sky-100 bg-sky-50 text-sky-600"><i data-lucide="flask-conical" class="h-5.5 w-5.5"></i></div>
+          </div>
+          <div class="mt-4">
+            <div id="stat-pending-labs" class="text-2xl font-black text-slate-800 tracking-tight">0</div>
+            <div class="text-[10px] text-slate-400 font-medium mt-0.5">Awaiting reports</div>
+          </div>
+        </div>
+        <!-- Card 6: Treatments -->
+        <div class="bg-white border border-slate-200/60 rounded-3xl p-5 shadow-sm hover-lift flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">Active Rx</span>
+            <div class="h-10 w-10 rounded-xl flex items-center justify-center border border-pink-100 bg-pink-50 text-pink-600"><i data-lucide="heart-pulse" class="h-5.5 w-5.5"></i></div>
+          </div>
+          <div class="mt-4">
+            <div id="stat-active-rx" class="text-2xl font-black text-slate-800 tracking-tight">0</div>
+            <div class="text-[10px] text-slate-400 font-medium mt-0.5">Prescriptions prescribed</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Panel Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Revenue Trend Line Chart -->
+        <div class="lg:col-span-2 bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-slate-800 font-display flex items-center gap-1.5">
+                <i data-lucide="trending-up" class="h-5 w-5 text-medical-500"></i>
+                Monthly Revenue Trend
+              </h3>
+              <p class="text-xs text-slate-400">Invoicing values compiled across the last 6 months</p>
+            </div>
+            <span class="text-xs font-bold text-medical-600 bg-medical-50 border border-medical-100 px-2.5 py-1 rounded-full">₹ In Lakhs</span>
+          </div>
+          <div class="h-72 w-full relative">
+            <canvas id="revenueChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Department Analytics Pie Chart -->
+        <div class="bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-800 font-display flex items-center gap-1.5">
+              <i data-lucide="activity" class="h-5 w-5 text-emerald-500"></i>
+              Department Load
+            </h3>
+            <p class="text-xs text-slate-400">Ratio of active admitted patients across departments</p>
+          </div>
+          <div class="h-64 relative flex items-center justify-center">
+            <canvas id="deptChart" class="max-h-56"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tables: Recent Admissions and Growth -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Recent Admissions Table -->
+        <div class="lg:col-span-2 bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-4 overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-slate-800 font-display">Recent Patient Admissions</h3>
+              <p class="text-xs text-slate-400">List of latest patient admissions checked in by receptionists</p>
+            </div>
+            <button onclick="window.location.href='admission.html'" class="text-xs font-bold text-medical-600 hover:underline flex items-center gap-1 cursor-pointer">
+              View All <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-100 text-xs font-bold text-slate-400 uppercase">
+                  <th class="py-3 px-4">Patient ID</th>
+                  <th className="py-3 px-4">Name</th>
+                  <th className="py-3 px-4">Age/Gender</th>
+                  <th className="py-3 px-4">Phone</th>
+                  <th className="py-3 px-4 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="recent-admissions-tbody" class="divide-y divide-slate-50 text-xs text-slate-600">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- System Activity Logs -->
+        <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-5">
+          <div>
+            <h3 class="text-base font-bold text-slate-800 font-display flex items-center gap-2">
+              <i data-lucide="alert-circle" class="h-5 w-5 text-medical-500"></i>
+              Real-Time Audit Logs
+            </h3>
+            <p class="text-xs text-slate-400">Clinical state changes tracked across departments</p>
+          </div>
+          <div id="audit-logs-list" class="space-y-4">
+            <!-- Injected via JS -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Layout compilation runner -->
+    <script src="../js/views/layout.js"></script>
+    <script>
+      // 1. Compile Layout
+      window.layout.build('Admin'); // Enforce admin auth
+
+      // 2. Fetch Data from Model Layer
+      const patients = window.hospitalModel.getPatients();
+      const labOrders = window.hospitalModel.getLabOrders();
+      const treatmentPlans = window.hospitalModel.getTreatmentPlans();
+      const bills = window.hospitalModel.getBillingRecords();
+
+      // 3. Perform Calculations (Controller logic)
+      const admittedCount = patients.filter(p => p.status === 'ADMITTED').length;
+      const totalRevenue = bills.filter(b => b.status === 'PAID').reduce((sum, b) => sum + b.totalAmount, 0);
+      const pendingLabs = labOrders.filter(l => l.status !== 'COMPLETED').length;
+      const activeTreatments = treatmentPlans.filter(t => t.status === 'PRESCRIBED').length;
+
+      // Update Cards UI
+      document.getElementById('stat-total-patients').textContent = patients.length;
+      document.getElementById('stat-active-admissions').textContent = admittedCount;
+      document.getElementById('stat-revenue').textContent = '₹' + totalRevenue.toLocaleString();
+      document.getElementById('stat-pending-labs').textContent = pendingLabs;
+      document.getElementById('stat-active-rx').textContent = activeTreatments;
+
+      // 4. Render Recent Admissions Table
+      const recentAdmissions = [...patients]
+        .sort((a, b) => new Date(b.registeredDate).getTime() - new Date(a.registeredDate).getTime())
+        .slice(0, 5);
+
+      const tbody = document.getElementById('recent-admissions-tbody');
+      tbody.innerHTML = recentAdmissions.map(pat => `
+        <tr class="hover:bg-slate-50/50 transition-colors">
+          <td class="py-3.5 px-4 font-bold text-medical-600">${pat.id}</td>
+          <td class="py-3.5 px-4 font-semibold text-slate-800">${pat.name}</td>
+          <td class="py-3.5 px-4">${pat.age} yrs / ${pat.gender}</td>
+          <td class="py-3.5 px-4">${pat.phone}</td>
+          <td class="py-3.5 px-4 text-right">
+            <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold ${
+              pat.status === 'ADMITTED' 
+                ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' 
+                : pat.status === 'DISCHARGED'
+                ? 'bg-slate-100 text-slate-600'
+                : 'bg-blue-50 text-blue-700 border border-blue-100'
+            }">${pat.status}</span>
+          </td>
+        </tr>
+      `).join('');
+
+      // 5. Render Real-time Audit Logs
+      const recentActivities = [
+        { id: 1, text: 'New patient registered & admitted', time: '10 mins ago' },
+        { id: 2, text: 'Dr. Ananya Reddy created EHR diagnostics record', time: '30 mins ago' },
+        { id: 3, text: 'Lab order CBC completed. Findings released.', time: '1 hour ago' },
+        { id: 4, text: 'Pharmacist Amit Patel dispensed Paracetamol 500mg', time: '2 hours ago' },
+        { id: 5, text: 'Invoice generated and payment processed successfully', time: '3 hours ago' }
+      ];
+
+      const logsList = document.getElementById('audit-logs-list');
+      logsList.innerHTML = recentActivities.map(act => `
+        <div class="flex gap-3 text-xs leading-relaxed border-b border-slate-50 pb-3 last:border-0 last:pb-0">
+          <div class="h-7 w-7 rounded-lg bg-slate-100 flex items-center justify-center shrink-0 text-slate-500">
+            <i data-lucide="activity" class="h-4 w-4 text-medical-600"></i>
+          </div>
+          <div class="space-y-0.5 flex-1">
+            <p class="text-slate-600 font-medium">${act.text}</p>
+            <span class="text-[10px] text-slate-400">${act.time}</span>
+          </div>
+        </div>
+      `).join('');
+
+      // Refresh icons
+      window.lucide.createIcons();
+
+      // 6. Initialize Chart.js
+      // A. Revenue Trend Area Chart
+      const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+      const revValues = [4.5, 5.2, 6.1, 5.8, 6.9, 7.8]; // in Lakhs
+
+      const revGradient = revenueCtx.createLinearGradient(0, 0, 0, 300);
+      revGradient.addColorStop(0, 'rgba(14, 165, 233, 0.3)');
+      revGradient.addColorStop(1, 'rgba(14, 165, 233, 0.0)');
+
+      new Chart(revenueCtx, {
+        type: 'line',
+        data: {
+          labels: months,
+          datasets: [{
+            label: 'Monthly Revenue (₹ in Lakhs)',
+            data: revValues,
+            borderColor: '#0ea5e9',
+            borderWidth: 3,
+            backgroundColor: revGradient,
+            fill: true,
+            tension: 0.4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              grid: { color: '#f1f5f9' },
+              ticks: { font: { family: 'Inter', size: 10 }, color: '#94a3b8' }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Inter', size: 10 }, color: '#94a3b8' }
+            }
+          }
+        }
+      });
+
+      // B. Department Analytics Doughnut Chart
+      const deptCtx = document.getElementById('deptChart').getContext('2d');
+      const deptLabels = ['Cardiology', 'Neurology', 'Orthopedics', 'Pediatrics', 'Radiology', 'Emergency'];
+      const deptValues = [35, 20, 25, 15, 18, 30];
+      const deptColors = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
+
+      new Chart(deptCtx, {
+        type: 'doughnut',
+        data: {
+          labels: deptLabels,
+          datasets: [{
+            data: deptValues,
+            backgroundColor: deptColors,
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                boxWidth: 10,
+                padding: 15,
+                font: { family: 'Inter', size: 10 },
+                color: '#64748b'
+              }
+            }
+          },
+          cutout: '65%'
+        }
+      });
+    </script>
+  </body>
+</html>

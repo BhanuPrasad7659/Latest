@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Doctor Portal | CogMedi Hospital</title>
+    
+    <!-- MVC Script Imports -->
+    <script src="../js/models/hospitalModel.js"></script>
+    <script src="../js/controllers/authController.js"></script>
+    <script src="../js/controllers/hospitalController.js"></script>
+  </head>
+  <body>
+    
+    <!-- Specific Doctor Dashboard Content -->
+    <div id="main-content" class="space-y-8 hidden">
+      
+      <!-- Welcome Header Banner -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm">
+        <div class="space-y-1">
+          <h1 class="text-2xl font-black text-slate-800 font-display">Doctor Portal Command</h1>
+          <p class="text-xs text-slate-500 font-medium">Welcome back, Dr. Ananya Reddy. Evaluate active admissions, examine lab diagnostic results, and compile prescriptions.</p>
+        </div>
+        <div class="flex items-center gap-3 bg-medical-50 border border-medical-100 p-3 rounded-2xl w-fit">
+          <i data-lucide="user-check" class="h-5 w-5 text-medical-600"></i>
+          <div class="text-left text-xs">
+            <div class="text-[10px] text-medical-400 font-bold uppercase tracking-wider">Clinician Role</div>
+            <div class="font-bold text-medical-800">Senior Medical Consultant</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Metrics Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Metric 1: My Admitted Patients -->
+        <div class="bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm flex items-center gap-4 hover-lift">
+          <div class="h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 text-blue-600 bg-blue-50">
+            <i data-lucide="users" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Active Wards Caseload</span>
+            <div id="stat-active-admitted" class="text-2xl font-black text-slate-800 tracking-tight mt-0.5">0</div>
+            <p class="text-[10px] text-slate-400 font-medium mt-0.5">Patients admitted in rooms</p>
+          </div>
+        </div>
+
+        <!-- Metric 2: Completed Labs waiting review -->
+        <div class="bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm flex items-center gap-4 hover-lift">
+          <div class="h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 text-amber-600 bg-amber-50">
+            <i data-lucide="flask-conical" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Lab Results Ready</span>
+            <div id="stat-labs-ready" class="text-2xl font-black text-slate-800 tracking-tight mt-0.5">0</div>
+            <p class="text-[10px] text-slate-400 font-medium mt-0.5">Reports finalized by technicians</p>
+          </div>
+        </div>
+
+        <!-- Metric 3: Total prescriptions prescribed -->
+        <div class="bg-white border border-slate-200/60 p-6 rounded-3xl shadow-sm flex items-center gap-4 hover-lift">
+          <div class="h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 text-emerald-600 bg-emerald-50">
+            <i data-lucide="heart-pulse" class="h-6 w-6"></i>
+          </div>
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Prescriptions Written</span>
+            <div id="stat-total-prescribed" class="text-2xl font-black text-slate-800 tracking-tight mt-0.5">0</div>
+            <p class="text-[10px] text-slate-400 font-medium mt-0.5">Active treatment programs</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Clinical Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left: Active Ward Caseload Table -->
+        <div class="lg:col-span-2 bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-4 overflow-hidden">
+          <div>
+            <h3 class="font-bold text-slate-800 font-display text-sm">Admitted Patients Care Queue</h3>
+            <p class="text-xs text-slate-400">Patients checked in and waiting for treatment plans, diagnoses, or lab test requests</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-100 text-xs font-bold text-slate-400 uppercase">
+                  <th class="py-3 px-4">Patient ID</th>
+                  <th class="py-3 px-4">Demographics</th>
+                  <th class="py-3 px-4">Latest Diagnosis</th>
+                  <th class="py-3 px-4 text-right">Clinical Actions</th>
+                </tr>
+              </thead>
+              <tbody id="doctor-patients-tbody" class="divide-y divide-slate-50 text-xs text-slate-600">
+                <!-- Injected dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right: Recent Completed Lab Results Feed -->
+        <div class="bg-white border border-slate-200/60 rounded-3xl p-6 shadow-sm space-y-5">
+          <div>
+            <h3 class="font-bold text-slate-800 font-display text-sm flex items-center gap-2">
+              <i data-lucide="bell-ring" class="h-5 w-5 text-amber-500"></i>
+              Lab Alert Feed
+            </h3>
+            <p class="text-xs text-slate-400">Completed diagnostics ready for clinical analysis</p>
+          </div>
+          <div id="completed-labs-feed" class="space-y-4 max-h-[380px] overflow-y-auto pr-1">
+            <!-- Injected dynamically -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Layout compilation runner -->
+    <script src="../js/views/layout.js"></script>
+    <script>
+      // 1. Compile layout for Doctor and Admin
+      window.layout.build('Doctor');
+
+      // 2. Load Data
+      const patients = window.hospitalModel.getPatients();
+      const labOrders = window.hospitalModel.getLabOrders();
+      const treatmentPlans = window.hospitalModel.getTreatmentPlans();
+      const ehrRecords = window.hospitalModel.getEhrRecords();
+
+      // 3. Filter active admitted patients
+      const admittedPatients = patients.filter(p => p.status === 'ADMITTED');
+      
+      // Calculate Metrics
+      const completedLabs = labOrders.filter(l => l.status === 'COMPLETED');
+      const totalPrescribed = treatmentPlans.length;
+
+      document.getElementById('stat-active-admitted').textContent = admittedPatients.length;
+      document.getElementById('stat-labs-ready').textContent = completedLabs.length;
+      document.getElementById('stat-total-prescribed').textContent = totalPrescribed;
+
+      // 4. Render Patients Queue Table
+      const tbody = document.getElementById('doctor-patients-tbody');
+      if (admittedPatients.length > 0) {
+        tbody.innerHTML = admittedPatients.map(pat => {
+          // Find their latest EHR diagnosis
+          const patEhrs = ehrRecords.filter(e => e.patientId === pat.id);
+          const latestDiagnosis = patEhrs.length > 0 ? patEhrs[0].diagnosis : 'No diagnosis entered';
+
+          return `
+            <tr class="hover:bg-slate-50/50 transition-colors">
+              <td class="py-4 px-4 font-bold text-medical-600">${pat.id}</td>
+              <td class="py-4 px-4">
+                <div class="font-bold text-slate-800">${pat.name}</div>
+                <div class="text-[10px] text-slate-400 font-semibold uppercase mt-0.5">${pat.age} yrs &bull; ${pat.gender}</div>
+              </td>
+              <td class="py-4 px-4 font-medium text-slate-700 max-w-[200px] truncate" title="${latestDiagnosis}">
+                ${latestDiagnosis}
+              </td>
+              <td class="py-4 px-4 text-right whitespace-nowrap space-x-2">
+                <button onclick="window.location.href='ehr.html?patientId=${pat.id}'" class="inline-flex items-center gap-1 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold px-3 py-1.5 rounded-xl border border-blue-100 transition-all cursor-pointer">
+                  <i data-lucide="file-text" class="h-3.5 w-3.5"></i> EHR
+                </button>
+                <button onclick="window.location.href='treatment.html?patientId=${pat.id}'" class="inline-flex items-center gap-1 bg-medical-50 hover:bg-medical-100 text-medical-700 font-bold px-3 py-1.5 rounded-xl border border-medical-100 transition-all cursor-pointer">
+                  <i data-lucide="activity" class="h-3.5 w-3.5"></i> Tx & Labs
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } else {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-12 text-center text-slate-400 font-medium">No patients currently admitted in the ward.</td></tr>`;
+      }
+
+      // 5. Render Completed Labs Feed
+      const labsFeed = document.getElementById('completed-labs-feed');
+      if (completedLabs.length > 0) {
+        labsFeed.innerHTML = completedLabs.map(lab => {
+          const patient = patients.find(p => p.id === lab.patientId) || { name: 'Unknown Patient' };
+          const formattedDate = new Date(lab.orderedDate).toLocaleDateString('en-IN', {
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+
+          return `
+            <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 flex flex-col gap-1.5 animate-fade-in-up">
+              <div class="flex justify-between items-start">
+                <div>
+                  <div class="font-bold text-slate-800 text-xs">${patient.name} (${lab.patientId})</div>
+                  <div class="text-[10px] text-medical-600 font-bold uppercase tracking-wider mt-0.5">${lab.testName}</div>
+                </div>
+                <span class="inline-block px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100 uppercase">Ready</span>
+              </div>
+              <div class="text-[11px] text-slate-600 bg-white border border-slate-100 rounded-xl p-2 font-medium mt-1">
+                <span class="font-bold text-slate-700">Findings:</span> ${lab.result}
+              </div>
+              <div class="text-[9px] text-slate-400 font-medium text-right">${formattedDate}</div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        labsFeed.innerHTML = `<div class="py-8 text-center text-slate-400 font-medium text-xs">No completed lab reports available.</div>`;
+      }
+
+      // Refresh icons
+      window.lucide.createIcons();
+    </script>
+  </body>
+</html>

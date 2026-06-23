@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="CogMedi Hospital Management System - Sign In" />
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              medical: {
+                50: '#f0f7ff',
+                100: '#e0effe',
+                200: '#bae2fd',
+                300: '#7ccbfd',
+                400: '#38b0f8',
+                500: '#0ea5e9',
+                600: '#0284c7',
+                700: '#0369a1',
+                800: '#07557e',
+                900: '#0c4767',
+                950: '#072e43'
+              }
+            },
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              display: ['Outfit', 'sans-serif']
+            },
+            boxShadow: {
+              premium: '0 4px 20px -2px rgba(14, 165, 233, 0.08), 0 2px 8px -1px rgba(14, 165, 233, 0.04)',
+              'premium-hover': '0 10px 25px -3px rgba(14, 165, 233, 0.15), 0 4px 12px -2px rgba(14, 165, 233, 0.08)',
+              glass: '0 8px 32px 0 rgba(31, 38, 135, 0.07)'
+            }
+          }
+        }
+      }
+    </script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom CSS Styles -->
+    <link rel="stylesheet" href="css/styles.css" />
+    
+    <!-- MVC Script Imports -->
+    <script src="js/models/hospitalModel.js"></script>
+    <script src="js/controllers/authController.js"></script>
+    
+    <title>Sign In | CogMedi Hospital Portal</title>
+  </head>
+  <body class="min-h-screen flex flex-col md:flex-row bg-slate-100 font-sans">
+    
+    <!-- Left Column: Visual Brand Banner (Hidden on Mobile) -->
+    <div id="login-banner" class="hidden md:flex md:w-1/2 lg:w-3/5 bg-cover bg-center relative">
+      <div class="absolute inset-0 bg-gradient-to-t from-medical-950/90 via-medical-900/40 to-slate-900/30"></div>
+      <div class="absolute bottom-16 left-16 right-16 text-white space-y-6 z-10">
+        <div class="flex items-center gap-3">
+          <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-white backdrop-blur-md">
+            <i data-lucide="stethoscope" class="h-7 w-7"></i>
+          </div>
+          <span class="font-display text-2xl font-black tracking-tight">
+            CogMedi<span class="text-medical-400">Hospital</span>
+          </span>
+        </div>
+        <div class="space-y-2">
+          <h2 class="text-4xl font-extrabold tracking-tight font-display">Smart Healthcare. Better Care.</h2>
+          <p class="text-slate-300 text-sm max-w-lg leading-relaxed">
+            Empowering healthcare experts with cohesive, real-time dashboards to manage patient admissions, diagnostic charts, pharmacy dispensations, and final billing flows.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Login Card Panel -->
+    <div class="flex-1 flex flex-col justify-between p-6 sm:p-12 md:w-1/2 lg:w-2/5 bg-white shadow-xl relative z-10">
+      
+      <!-- Top bar: Back Navigation -->
+      <div class="flex items-center justify-between">
+        <button onclick="window.location.href='roles.html'" class="flex items-center gap-1.5 text-slate-500 hover:text-slate-800 text-xs font-semibold transition-colors group cursor-pointer">
+          <i data-lucide="arrow-left" class="h-4 w-4 transition-transform group-hover:-translate-x-0.5"></i>
+          Back to Portals
+        </button>
+        
+        <!-- Logo on mobile -->
+        <div class="flex items-center gap-1.5 md:hidden">
+          <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-medical-600 text-white">
+            <i data-lucide="activity" class="h-4 w-4"></i>
+          </div>
+          <span class="font-display text-sm font-bold text-slate-800">CogMedi</span>
+        </div>
+      </div>
+
+      <!-- Center: Form Panel -->
+      <div class="my-auto max-w-sm w-full mx-auto space-y-8 pt-8 pb-12">
+        
+        <!-- Titles -->
+        <div class="space-y-2">
+          <span id="role-badge" class="inline-block text-[10px] uppercase tracking-widest font-black text-medical-600 bg-medical-50 border border-medical-100 px-3 py-1 rounded-full">
+            Clinical System
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-display">
+            Sign In to Portal
+          </h1>
+          <p class="text-xs text-slate-400">
+            Enter your credentials to access your administrative dashboard workspace.
+          </p>
+        </div>
+
+        <!-- Form -->
+        <form id="login-form" class="space-y-5">
+          <div id="error-alert" class="hidden p-3 bg-red-50 border border-red-100 rounded-xl text-xs text-red-600 font-medium">
+            Please fill in all fields.
+          </div>
+          
+          <!-- Username -->
+          <div class="space-y-1.5 text-xs">
+            <label class="font-semibold text-slate-700">Username</label>
+            <div class="relative">
+              <i data-lucide="user" class="absolute left-3 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-slate-400"></i>
+              <input type="text" id="username" placeholder="e.g., doctor" class="w-full border border-slate-200 bg-slate-50/50 rounded-xl py-3 pl-10 pr-4 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-medical-400 focus:bg-white focus:ring-2 focus:ring-medical-100" required />
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="space-y-1.5 text-xs">
+            <div class="flex items-center justify-between">
+              <label class="font-semibold text-slate-700">Password</label>
+              <a href="#" class="font-semibold text-medical-600 hover:underline">Forgot password?</a>
+            </div>
+            <div class="relative">
+              <i data-lucide="lock" class="absolute left-3 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-slate-400"></i>
+              <input type="password" id="password" placeholder="••••••••" class="w-full border border-slate-200 bg-slate-50/50 rounded-xl py-3 pl-10 pr-12 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-medical-400 focus:bg-white focus:ring-2 focus:ring-medical-100" required />
+              <button type="button" id="toggle-password-btn" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
+                <i data-lucide="eye" class="h-4.5 w-4.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Remember Me -->
+          <div class="flex items-center gap-2 pt-1 text-xs">
+            <input id="remember" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-medical-600 focus:ring-medical-500 cursor-pointer" />
+            <label htmlFor="remember" class="font-medium text-slate-500 select-none cursor-pointer">
+              Remember my login credentials on this machine
+            </label>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="w-full rounded-xl bg-medical-600 hover:bg-medical-700 py-3.5 text-sm font-bold text-white shadow-md shadow-medical-100 transition-all hover:scale-[1.01] hover:shadow-lg mt-2 cursor-pointer">
+            Sign In
+          </button>
+        </form>
+
+        <!-- Quick Demo Credentials Box -->
+        <div class="p-3.5 bg-medical-50/40 rounded-2xl border border-medical-100/50 space-y-2 text-xs">
+          <div class="flex items-center gap-1.5 text-medical-800 font-bold">
+            <i data-lucide="key-round" class="h-4 w-4 text-medical-500"></i>
+            Quick Login Helper
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            We've pre-loaded a demo account. Use username <span id="hint-username" class="font-semibold text-slate-700">doctor</span> and password <span id="hint-password" class="font-semibold text-slate-700">doctor123</span> or click below:
+          </p>
+          <button type="button" id="autofill-btn" class="text-[11px] font-bold text-medical-600 hover:text-medical-700 border border-medical-200 bg-white hover:bg-medical-50/50 rounded-lg px-3 py-1.5 shadow-sm transition-colors w-full text-center cursor-pointer">
+            Auto-fill Demo Credentials
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Footer info -->
+      <div class="text-center text-[10px] text-slate-400">
+        Authorized staff only. IP addresses are logged for security audits. &copy; 2026 CogMedi.
+      </div>
+
+    </div>
+
+    <script>
+      // Global Role Parameters Map
+      const ROLE_MAP = {
+        admin: { type: 'Admin', name: 'Hospital Administrator', user: 'admin', bg: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1200&q=80' },
+        receptionist: { type: 'Receptionist', name: 'Receptionist Desk', user: 'receptionist', bg: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1200&q=80' },
+        doctor: { type: 'Doctor', name: 'Physician / Doctor', user: 'doctor', bg: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=1200&q=80' },
+        lab: { type: 'LabTechnician', name: 'Lab Technician', user: 'lab', bg: 'https://images.unsplash.com/photo-1579154204601-01588f351167?auto=format&fit=crop&w=1200&q=80' },
+        pharmacist: { type: 'Pharmacist', name: 'Pharmacist Portal', user: 'pharmacist', bg: 'https://images.unsplash.com/photo-1607613009820-a29f7bb81c04?auto=format&fit=crop&w=1200&q=80' },
+        billing: { type: 'BillingOfficer', name: 'Billing Officer', user: 'billing', bg: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=1200&q=80' },
+        discharge: { type: 'DischargeOfficer', name: 'Discharge Desk', user: 'discharge', bg: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=1200&q=80' }
+      };
+
+      // Get Query Parameter
+      const urlParams = new URLSearchParams(window.location.search);
+      const roleParam = urlParams.get('role') || 'admin';
+      const activeRole = ROLE_MAP[roleParam.toLowerCase()] || ROLE_MAP['admin'];
+
+      // Apply UI Customizations
+      document.getElementById('role-badge').textContent = activeRole.name;
+      document.getElementById('hint-username').textContent = activeRole.user;
+      document.getElementById('hint-password').textContent = activeRole.user + '123';
+      
+      const banner = document.getElementById('login-banner');
+      if (banner) {
+        banner.style.backgroundImage = "url('" + activeRole.bg + "')";
+      }
+
+      // Pre-fill on load
+      document.getElementById('username').value = activeRole.user;
+      document.getElementById('password').value = activeRole.user + '123';
+
+      // Initialize Lucide Icons
+      lucide.createIcons();
+
+      // Toggle Password Visibility
+      let showPassword = false;
+      const togglePassBtn = document.getElementById('toggle-password-btn');
+      const passInput = document.getElementById('password');
+      if (togglePassBtn && passInput) {
+        togglePassBtn.addEventListener('click', function () {
+          showPassword = !showPassword;
+          passInput.type = showPassword ? 'text' : 'password';
+          togglePassBtn.innerHTML = showPassword 
+            ? '<i data-lucide="eye-off" class="h-4.5 w-4.5"></i>' 
+            : '<i data-lucide="eye" class="h-4.5 w-4.5"></i>';
+          lucide.createIcons();
+        });
+      }
+
+      // Autofill button click
+      document.getElementById('autofill-btn').addEventListener('click', function () {
+        document.getElementById('username').value = activeRole.user;
+        document.getElementById('password').value = activeRole.user + '123';
+      });
+
+      // Submit Form
+      document.getElementById('login-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const userVal = document.getElementById('username').value;
+        const passVal = document.getElementById('password').value;
+        const errorAlert = document.getElementById('error-alert');
+
+        errorAlert.classList.add('hidden');
+
+        if (!userVal || !passVal) {
+          errorAlert.textContent = 'Please fill in all fields.';
+          errorAlert.classList.remove('hidden');
+          return;
+        }
+
+        // Call controller login
+        const success = window.authController.login(userVal, activeRole.type);
+        if (success) {
+          // Redirect to appropriate dashboard
+          let dashboardPage = activeRole.type.toLowerCase();
+          if (activeRole.type === 'LabTechnician') {
+            dashboardPage = 'lab';
+          } else if (activeRole.type === 'BillingOfficer') {
+            dashboardPage = 'billing';
+          } else if (activeRole.type === 'DischargeOfficer') {
+            dashboardPage = 'discharge';
+          }
+          window.location.href = 'dashboards/' + dashboardPage + '.html';
+        } else {
+          errorAlert.textContent = 'Invalid username or password.';
+          errorAlert.classList.remove('hidden');
+        }
+      });
+    </script>
+  </body>
+</html>
